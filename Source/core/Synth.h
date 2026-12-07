@@ -86,6 +86,8 @@ public:
     std::atomic<int> dispVoices { 0 };
     std::atomic<int> dispArpNote { -1 };
     std::atomic<float> dispLevel { 0.0f };
+    std::atomic<float> dispBpm { 120.0f };       // tempo the delay / arp are following
+    std::atomic<bool> dispHostTempo { false };   // true = DAW tempo, false = internal Arp Tempo
 
 private:
     void handleMidi (const MidiEvent& e, const float* p);

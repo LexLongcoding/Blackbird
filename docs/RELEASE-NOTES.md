@@ -6,7 +6,18 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.0.0 - first release
+## New in 1.1.0
+- **Chorus on/off switch** in the Chorus section header, like Delay and Reverb. It fades over ~15 ms so switching
+  never clicks. It's on by default, so your saved sessions and presets sound exactly as before.
+- **Delay SYNC button** now sits right above the delay's time control (it used to be a small light in the header).
+  - **SYNC on:** pick a note value (1/16 to 1 bar); the delay follows your DAW's tempo (the Arp Tempo knob in standalone).
+  - **SYNC off:** a free **Time** knob (10 ms - 2 s) takes its place. Sweep it while the repeats ring for
+    Parasites-style tape-speed pitch warping.
+- The delay's display shows the tempo it's following (`DAW` or `INT`), or `FREE` and the time in ms.
+- Tooltips on the delay's SYNC button, Time knob and note-value menu.
+- Manual updated.
+
+## 1.0.0 - first release
 - **Four vector elements (A-D)**, each with an engine dropdown: **Supersaw** (JP-8000 style), **VA Classic**,
   **FM** (2-op with feedback and attack "bite"), **Wavetable** (8 morphing banks), **Vocal** (formant choir) and
   **Sample** (load or drag in your own sound, with crossfaded loop and ping-pong).

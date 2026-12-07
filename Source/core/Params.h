@@ -57,6 +57,8 @@ enum ParamId
     P_CHO_MIX, P_CHO_RATE, P_CHO_DEPTH,
     P_DLY_ON, P_DLY_MODE, P_DLY_SYNC, P_DLY_TIME, P_DLY_MS, P_DLY_FB, P_DLY_TONE, P_DLY_DRIVE, P_DLY_WOW, P_DLY_MIX,
     P_REV_ON, P_REV_SIZE, P_REV_DAMP, P_REV_PREDELAY, P_REV_MOD, P_REV_WIDTH, P_REV_MIX,
+    // added in 1.1 (appended so existing parameter indices and host automation stay put)
+    P_CHO_ON,
     P_NUM_PARAMS
 };
 

@@ -339,6 +339,8 @@ void Synth::process (float* L, float* R, int n, const float* p, const SampleData
     bendSemis = bendNorm * p[P_PB_RANGE];
     const double bpm = host.bpm > 0.0 ? host.bpm : (double) p[P_ARP_BPM];
     const bool hostSync = host.playing && host.hasPpq && host.bpm > 0.0;
+    dispBpm.store ((float) bpm);
+    dispHostTempo.store (host.bpm > 0.0);
     double ppq = host.ppq;
 
     int ev = 0;
@@ -390,7 +392,7 @@ void Synth::process (float* L, float* R, int n, const float* p, const SampleData
     for (int i = 0; i < n; ++i) { L[i] *= 0.45f; R[i] *= 0.45f; }
 
     // FX: chorus -> analog delay -> reverb
-    chorus.process (L, R, n, p[P_CHO_MIX], p[P_CHO_RATE], p[P_CHO_DEPTH]);
+    chorus.process (L, R, n, p[P_CHO_ON] > 0.5f, p[P_CHO_MIX], p[P_CHO_RATE], p[P_CHO_DEPTH]);
     if (p[P_DLY_ON] > 0.5f)
     {
         static const float beats[] = { 0.25f, 1.0f / 3.0f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 4.0f };
