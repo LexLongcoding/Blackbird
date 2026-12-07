@@ -213,6 +213,23 @@ void BlackbirdLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButt
     auto r = b.getLocalBounds().toFloat();
     auto accent = b.findColour (juce::ToggleButton::tickColourId);
     const bool on = b.getToggleState();
+    if (b.getProperties()["pill"])
+    {
+        // framed push-button look (used for the delay SYNC switch)
+        auto f = r.reduced (0.5f);
+        juce::ColourGradient bg (juce::Colour (0xff1a1d26), f.getX(), f.getY(), juce::Colour (0xff0d0f14), f.getX(), f.getBottom(), false);
+        g.setGradientFill (bg);
+        g.fillRoundedRectangle (f, 4.0f);
+        if (on) { g.setColour (accent.withAlpha (0.2f)); g.fillRoundedRectangle (f, 4.0f); }
+        g.setColour (on ? accent : (highlighted ? col::panelEdge.brighter (0.6f) : col::panelEdge.brighter (0.2f)));
+        g.drawRoundedRectangle (f, 4.0f, 1.0f);
+        auto inner = f.reduced (6.0f, 0.0f);
+        drawLed (g, inner.removeFromLeft (9.0f).withSizeKeepingCentre (9.0f, 9.0f), accent, on ? 1.0f : 0.0f);
+        g.setColour (on ? col::text : (highlighted ? col::text.withAlpha (0.8f) : col::textDim));
+        g.setFont (uiFont (10.5f, true));
+        g.drawText (b.getButtonText().toUpperCase(), inner, juce::Justification::centred, false);
+        return;
+    }
     auto led = r.removeFromLeft (r.getHeight()).withSizeKeepingCentre (11.0f, 11.0f);
     drawLed (g, led, accent, on ? 1.0f : 0.0f);
     g.setColour (on ? col::text : (highlighted ? col::text.withAlpha (0.8f) : col::textDim));

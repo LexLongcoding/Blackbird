@@ -44,15 +44,23 @@ struct DelayLine
 class Chorus
 {
 public:
-    void prepare (float sr_) { sr = sr_; l.init ((int) (sr * 0.05f)); r.init ((int) (sr * 0.05f)); ph = 0.0f; }
-    void reset() { l.clear(); r.clear(); }
-    void process (float* L, float* R, int n, float mix, float rate, float depth)
+    void prepare (float sr_)
     {
-        if (mix <= 0.0001f) return;
+        sr = sr_; l.init ((int) (sr * 0.05f)); r.init ((int) (sr * 0.05f)); ph = 0.0f;
+        onCoef = 1.0f - std::exp (-1.0f / (0.015f * sr)); // ~15 ms fade so the switch never clicks
+    }
+    void reset() { l.clear(); r.clear(); }
+    void process (float* L, float* R, int n, bool on, float mixIn, float rate, float depth)
+    {
+        const float onTarget = on ? 1.0f : 0.0f;
+        if (onGain < 0.0001f && ! on) { onGain = 0.0f; return; } // fully off: bypass
+        if (mixIn <= 0.0001f) { onGain = onTarget; return; }
         const float inc = rate / sr;
         const float base = 0.0075f * sr, dep = depth * 0.0045f * sr;
         for (int s = 0; s < n; ++s)
         {
+            onGain += (onTarget - onGain) * onCoef;
+            const float mix = mixIn * onGain;
             ph += inc; if (ph >= 1.0f) ph -= 1.0f;
             float m = 1.0f - 4.0f * std::abs (ph - 0.5f); // triangle like the JP
             float inL = L[s], inR = R[s];
@@ -65,7 +73,7 @@ public:
         }
     }
 private:
-    float sr = 48000.0f, ph = 0.0f;
+    float sr = 48000.0f, ph = 0.0f, onGain = 1.0f, onCoef = 0.001f;
     DelayLine l, r;
 };
 

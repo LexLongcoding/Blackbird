@@ -61,6 +61,7 @@ private:
 
     // bottom row 2: FX
     bbui::Section choSection { "Chorus", bbui::col::magenta };
+    bbui::LearnToggle choOn;
     std::unique_ptr<Knob> choMix, choRate, choDepth;
     bbui::Section dlySection { "Analog Delay", bbui::col::orange };
     bbui::LearnToggle dlyOn, dlySync;

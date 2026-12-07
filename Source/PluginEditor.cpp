@@ -24,6 +24,7 @@ BlackbirdRoot::BlackbirdRoot (BlackbirdProcessor& p)
       l2Shape (ctx, P_L2_SHAPE, col::violet), l2Dest (ctx, P_L2_DEST, col::violet),
       arpOn (ctx, P_ARP_ON, "On", col::red), arpHold (ctx, P_ARP_HOLD, "Hold", col::red),
       arpMode (ctx, P_ARP_MODE, col::red), arpRate (ctx, P_ARP_RATE, col::red),
+      choOn (ctx, P_CHO_ON, "On", col::magenta),
       dlyOn (ctx, P_DLY_ON, "On", col::orange), dlySync (ctx, P_DLY_SYNC, "Sync", col::orange),
       dlyMode (ctx, P_DLY_MODE, col::orange), dlyTime (ctx, P_DLY_TIME, col::orange),
       revOn (ctx, P_REV_ON, "On", col::cyan),
@@ -101,12 +102,18 @@ BlackbirdRoot::BlackbirdRoot (BlackbirdProcessor& p)
     arpBpm->slider.setTooltip ("Internal tempo, used when the host isn't sending one (standalone).");
 
     // ---- FX
+    addAndMakeVisible (choOn);
     choMix = knob (P_CHO_MIX, "Mix", col::magenta);
     choRate = knob (P_CHO_RATE, "Rate", col::magenta);
     choDepth = knob (P_CHO_DEPTH, "Depth", col::magenta);
 
     for (auto* c : std::initializer_list<juce::Component*> { &dlyOn, &dlySync, &dlyMode, &dlyTime }) addAndMakeVisible (*c);
     dlyMs = knob (P_DLY_MS, "Time", col::orange);
+    dlySync.getProperties().set ("pill", true);
+    dlySync.setTooltip ("SYNC on: delay time follows the DAW tempo (or the Arp Tempo in standalone) using the note-value menu.\n"
+                        "SYNC off: free Time knob in ms. Sweep it while notes ring for tape-speed pitch warping.");
+    dlyMs->slider.setTooltip ("Free delay time. Turning it while repeats ring glides the tape speed and bends their pitch.");
+    dlyTime.setTooltip ("Tempo-synced delay time (note value).");
     dlyFb = knob (P_DLY_FB, "Feedback", col::orange);
     dlyFb->formatter = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%" + (v > 1.0f ? " SELF" : ""); };
     dlyTone = knob (P_DLY_TONE, "Tone", col::orange);
@@ -133,8 +140,10 @@ BlackbirdRoot::BlackbirdRoot (BlackbirdProcessor& p)
     dlyInfo = std::make_unique<InfoStrip> (col::orange, [this] {
         auto* sync = proc.param (P_DLY_SYNC);
         auto* fb = proc.param (P_DLY_FB);
-        juce::String t = sync->getValue() > 0.5f ? proc.param (P_DLY_TIME)->getCurrentValueAsText()
-                                                 : juce::String (juce::roundToInt (proc.param (P_DLY_MS)->convertFrom0to1 (proc.param (P_DLY_MS)->getValue()))) + " ms";
+        juce::String t = sync->getValue() > 0.5f
+            ? proc.param (P_DLY_TIME)->getCurrentValueAsText() + " @ " + juce::String (proc.synth.dispBpm.load(), 1)
+                  + (proc.synth.dispHostTempo.load() ? " BPM DAW" : " BPM INT")
+            : "FREE " + juce::String (juce::roundToInt (proc.param (P_DLY_MS)->convertFrom0to1 (proc.param (P_DLY_MS)->getValue()))) + " ms";
         return proc.param (P_DLY_MODE)->getCurrentValueAsText().toUpperCase() + "   " + t
                + (fb->convertFrom0to1 (fb->getValue()) > 1.0f ? "   SELF-OSC" : "")
                + "   tape-speed glide / filtered + saturated repeats";
@@ -245,18 +254,23 @@ void BlackbirdRoot::resized()
 
     // ---- row 2: FX
     choSection.setBounds (16, 700, 250, 200);
+    choOn.setBounds (headerRight (choSection, 52));
     {
         auto c = choSection.getBounds().reduced (8, 0).withTrimmedTop (30).withTrimmedBottom (40);
         layoutRow (c, { choMix.get(), choRate.get(), choDepth.get() });
     }
     dlySection.setBounds (276, 700, 560, 200);
     dlyOn.setBounds (headerRight (dlySection, 52));
-    dlySync.setBounds (headerRight (dlySection, 62, 60));
-    dlyMode.setBounds (headerRight (dlySection, 150, 130));
+    dlyMode.setBounds (headerRight (dlySection, 150, 62));
     {
         auto c = dlySection.getBounds().reduced (8, 0).withTrimmedTop (30).withTrimmedBottom (40);
         layoutRow (c, { dlyMs.get(), dlyFb.get(), dlyTone.get(), dlyDrive.get(), dlyWow.get(), dlyMix.get() });
-        dlyTime.setBounds (dlyMs->getBounds().withSizeKeepingCentre (78, 26).translated (0, -6));
+        // time column: SYNC button on top, then either the note-value menu (synced) or the free Time knob
+        auto timeCol = dlyMs->getBounds();
+        dlySync.setBounds (timeCol.removeFromTop (22).withSizeKeepingCentre (66, 20));
+        timeCol.removeFromTop (2);
+        dlyMs->setBounds (timeCol);
+        dlyTime.setBounds (timeCol.withTrimmedBottom (16).withSizeKeepingCentre (78, 26));
     }
     revSection.setBounds (846, 700, 430, 200);
     revOn.setBounds (headerRight (revSection, 52));

@@ -56,8 +56,13 @@ shows what you're actually hearing.
 **Effects.** A JP-style chorus, then an **Analog Delay** inspired by the analog (orange) mode of the
 [Parasites](https://mqtthiqs.github.io/parasites/) firmware for Warps. Changing its time bends the pitch like a tape,
 longer times sound darker, and the repeats are filtered and saturated. It has wow and flutter, and feedback above 100%
-self-oscillates without running away. Last comes a lush modulated FDN **Reverb**. Delay and Reverb each have their own
-section and on/off switch.
+self-oscillates without running away. Last comes a lush modulated FDN **Reverb**. Chorus, Delay and Reverb each have
+their own section and on/off switch.
+
+The delay's **SYNC** button sits right above its time control. With SYNC on, the delay follows the DAW tempo (or the Arp
+Tempo knob in the standalone app) and you pick a note value from the menu. With SYNC off, a free **Time** knob
+(10 ms - 2 s) takes its place: sweep it while the repeats ring for Parasites-style tape-speed pitch warping. The delay's
+display shows the note value and the tempo it's following (`DAW` or `INT`), or `FREE` and the time in ms.
 
 <p align="center"><img src="docs/images/vector_env.png" width="420" alt="Vector envelope"></p>
 

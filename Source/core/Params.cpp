@@ -186,6 +186,8 @@ static std::vector<ParamSpec> build()
     F (P_REV_MOD, "revMod", "Reverb Mod", 0.0f, 1.0f, 0.4f);
     F (P_REV_WIDTH, "revWidth", "Reverb Width", 0.0f, 1.0f, 1.0f);
     F (P_REV_MIX, "revMix", "Reverb Mix", 0.0f, 1.0f, 0.3f);
+    // default on, so sessions and presets saved before this switch existed sound the same
+    B (P_CHO_ON, "choOn", "Chorus On", true);
     return s;
 }
 
