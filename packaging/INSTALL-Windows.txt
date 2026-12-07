@@ -1,0 +1,30 @@
+BLACKBIRD - Windows (64-bit)
+============================
+
+VST3 PLUGIN
+  1. Copy the whole "Blackbird.vst3" folder to:
+       C:\Program Files\Common Files\VST3\
+     (Windows will ask for administrator permission - click Continue.)
+  2. In your DAW, rescan plugins. Blackbird appears as an instrument.
+
+STANDALONE
+  Double-click Blackbird.exe - no install needed.
+  Click "Options" (top-left) -> "Audio/MIDI Settings..." to choose:
+    - your audio output (pick "Windows Audio (Exclusive Mode)" or your ASIO driver for low latency), and
+    - your MIDI input (tick your keyboard under "Active MIDI inputs").
+
+  Windows may show "Windows protected your PC" the first time, because the app
+  isn't signed with a paid code-signing certificate. Click "More info" ->
+  "Run anyway". This only happens once.
+
+PRESETS AND MIDI LEARN
+  Your saved presets live in      Documents\Blackbird\Presets   (.bbpreset files)
+  MIDI learn assignments live in  %APPDATA%\Blackbird\MidiMap.xml
+  The Standalone and the VST3 share both.
+
+MANUAL
+  See Blackbird-User-Manual.pdf for every control, the vector, MIDI learn, presets and pad tips.
+
+LICENSE
+  Blackbird is free, open-source software under the GNU AGPL v3.0 or later
+  (see LICENSE.txt). Source code: https://github.com/LexLongcoding/Blackbird

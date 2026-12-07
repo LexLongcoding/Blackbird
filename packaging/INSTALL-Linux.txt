@@ -1,0 +1,25 @@
+BLACKBIRD - Linux (x86-64)
+==========================
+
+VST3 PLUGIN
+  Copy the whole "Blackbird.vst3" folder to ~/.vst3/  (create it if needed):
+      mkdir -p ~/.vst3 && cp -r Blackbird.vst3 ~/.vst3/
+  Then rescan plugins in your DAW (Bitwig, Reaper, Ardour, ...).
+
+STANDALONE
+  Run ./Blackbird  (if needed: chmod +x Blackbird).
+  "Options" -> "Audio/MIDI Settings..." picks the audio device (ALSA or JACK) and MIDI input.
+
+  Built on Ubuntu 22.04. It needs the usual desktop libraries (ALSA, X11, freetype,
+  fontconfig), which nearly every desktop distro already has.
+
+PRESETS AND MIDI LEARN
+  Your saved presets live in      ~/Documents/Blackbird/Presets   (.bbpreset files)
+  MIDI learn assignments live in  ~/.config/Blackbird/MidiMap.xml
+
+MANUAL
+  See Blackbird-User-Manual.pdf for every control, the vector, MIDI learn, presets and pad tips.
+
+LICENSE
+  Blackbird is free, open-source software under the GNU AGPL v3.0 or later
+  (see LICENSE.txt). Source code: https://github.com/LexLongcoding/Blackbird

@@ -1,0 +1,117 @@
+# Blackbird
+
+**A four-element vector synthesizer** in the lineage of the Sequential Prophet VS, the Yamaha SY22/TG33 and the Korg
+Wavestation, voiced for pads, with a JP-8000-style VA engine. VST3 and Standalone for Windows and Linux.
+Free and open source (AGPL-3.0-or-later).
+
+![Blackbird](docs/images/full_pad.png)
+
+**[Download the latest release](https://github.com/LexLongcoding/Blackbird/releases/latest)** ·
+**[User manual (PDF)](docs/Blackbird-User-Manual.pdf)**
+
+## Getting builds
+
+**From GitHub (no compiler needed).** Every push runs the **Build Blackbird** workflow on GitHub's Windows and Linux
+machines (about 10 minutes). Open the **Actions** tab, pick the latest run and download **Blackbird-Windows** or
+**Blackbird-Linux** from *Artifacts*. To publish a release, use **Actions → Build Blackbird → Run workflow**, type a
+version such as `v1.0.0` in *Release version*, and run it. Pushing a `v*` tag does the same. The release gets the
+Windows zip, the Linux tarball and the PDF manual.
+
+**Build it yourself.** You need CMake 3.22+ and a C++17 compiler (Visual Studio 2022 on Windows, GCC/Clang on Linux).
+JUCE 8.0.4 is downloaded automatically.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release        # add -DJUCE_DIR=/path/to/JUCE to use a local copy
+cmake --build build --config Release
+```
+
+On Linux, install the JUCE dependencies first (the same list the workflow uses):
+`libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev`.
+
+## The instrument
+
+**Four elements (A-D).** Each has an engine dropdown, four engine controls, Level, Pan, Coarse, Fine and its own
+envelope, like the SY/TG elements.
+
+| Engine | P1 | P2 | P3 | P4 |
+|---|---|---|---|---|
+| Supersaw (JP-8000 style) | Detune | Mix | Spread | Sub |
+| VA Classic | Shape (saw > pulse > tri) | Pulse width | Sub | Dual |
+| FM (2-op + feedback) | Ratio | Index | Feedback | Bite |
+| Wavetable (8 banks) | Bank | Position | Warp | Unison |
+| Vocal (formants) | Vowel A-E-I-O-U | Formant | Breath | Ensemble |
+| Sample | Start | Loop start | Loop end | One-shot / Loop / Ping-pong |
+
+**The vector.** A Prophet VS / Wavestation diamond (A left, B top, C right, D bottom) with equal-power mixing. Drag
+the pad, MIDI-learn its X and Y, or let the **5-point vector envelope** (Off / Loop / Back+Forth) move it. You can drag
+the envelope's points directly on the pad. LFOs and the mod wheel can move the vector too. The glowing diamond
+shows what you're actually hearing.
+
+**Samples.** Set an element to *Sample* and click **LOAD**, or just drag an audio file onto the element's panel.
+
+**Voice.** JP-style multimode filter (LP24 ladder, LP12, BP, HP) with drive and its own envelope, an amp envelope,
+16-voice poly or **MONO** with legato and glide, two LFOs (including a smooth random *Drift* shape) and an
+**arpeggiator** with an on/off switch, 5 modes, 1-4 octaves, gate and hold, synced to the host.
+
+**Effects.** A JP-style chorus, then an **Analog Delay** inspired by the analog (orange) mode of the
+[Parasites](https://mqtthiqs.github.io/parasites/) firmware for Warps. Changing its time bends the pitch like a tape,
+longer times sound darker, and the repeats are filtered and saturated. It has wow and flutter, and feedback above 100%
+self-oscillates without running away. Last comes a lush modulated FDN **Reverb**. Delay and Reverb each have their own
+section and on/off switch.
+
+<p align="center"><img src="docs/images/vector_env.png" width="420" alt="Vector envelope"></p>
+
+## MIDI learn
+
+Right-click any knob, switch, dropdown or the vector pad and choose **MIDI Learn**, then move a controller. Or turn
+on **LEARN** in the top bar and click controls one after another. Assigned CCs show as magenta badges. Assignments are
+global, so they stay put when you change presets.
+
+## Presets
+
+Click the preset screen to browse, use `<` and `>` to step through, and **SAVE** to store your own. User presets are
+plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`. There are 16 factory presets, mostly pads: Blackbird Pad,
+JP Supersaw Strings, Choir of Glass, Breathing Vox, Analog Brass Pad, Wave Sequence Dawn, VS Digital Pad, SY Bell Pad,
+Wavestation Drift, Dark Matter, Sample Morph (load D), Self-Osc Space, Tape Echo Keys, JP Trance Lead, Glide Bass and
+Crystal Arp.
+
+## Offline engine test
+
+The DSP in `Source/core/` is plain C++ with no JUCE dependency. The workflow renders every factory preset and fails the
+build on silence, clipping or NaNs:
+
+```bash
+c++ -std=c++17 -O2 Tests/presets.cpp Source/FactoryPresets.cpp Source/core/*.cpp -o preset_test && ./preset_test
+```
+
+`Tests/render.cpp` renders every engine, the vector envelope, the arp, the filter modes and the delay's
+self-oscillation to WAV files for listening.
+
+## The manual
+
+`docs/Blackbird-User-Manual.pdf` is generated, not hand-written. `docs/manual/make_manual.py` builds it with Python
+and reportlab (`pip install reportlab pillow`). It reads every control's range and default from `Source/core/Params.cpp`
+and the preset list from `Source/FactoryPresets.cpp`, so re-run it after changing parameters:
+
+```bash
+python3 docs/manual/make_manual.py
+```
+
+## Code layout
+
+| Path | What's there |
+|---|---|
+| `Source/core/` | The synth engine: parameter table, engines, vector, filter, envelopes, arp, effects |
+| `Source/PluginProcessor.*` | Parameters, MIDI learn, presets, samples, state |
+| `Source/PluginEditor.*`, `Source/ui/` | The interface |
+| `Source/FactoryPresets.cpp` | Factory presets |
+| `docs/` | Manual, its generator, screenshots, release notes |
+
+All parameters come from one table in `Source/core/Params.cpp`. A parameter added there shows up in the host, presets,
+MIDI learn and the manual automatically.
+
+## License
+
+Blackbird is free software under the **GNU Affero General Public License v3.0 or later** (see `LICENSE`). It uses
+JUCE under the AGPLv3. See `THIRD-PARTY-NOTICES.md` for details. Prophet VS, SY22, TG33, Wavestation, JP-8000, Warps and
+Parasites are named only to describe the instruments that inspired Blackbird; it is not affiliated with their makers.
