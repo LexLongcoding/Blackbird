@@ -268,7 +268,7 @@ story += [PageBreak(), P("2. Installing", "h1"),
 
 # 3
 story += [PageBreak(), P("3. A tour of the panel", "h1"),
-    shot("full_pad.png", caption="The whole instrument, playing the Blackbird Pad preset."),
+    shot("full_pad.png", caption="The whole instrument, playing the Wavestation Drift preset."),
     table([["AREA", "WHAT'S THERE"],
            ["Top bar", "Preset screen (click to browse), \u2039 \u203a to step through presets, SAVE, LEARN (MIDI learn mode), "
                        "16 voice lights, MONO switch, Master volume and the output meter."],
