@@ -6,7 +6,11 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.1.0
+## New in 1.1.1
+- Manual and README screenshots updated to show the new chorus ON switch and the delay SYNC button.
+  No sound or plugin changes from 1.1.0.
+
+## 1.1.0
 - **Chorus on/off switch** in the Chorus section header, like Delay and Reverb. It fades over ~15 ms so switching
   never clicks. It's on by default, so your saved sessions and presets sound exactly as before.
 - **Delay SYNC button** now sits right above the delay's time control (it used to be a small light in the header).
