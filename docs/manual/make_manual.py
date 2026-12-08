@@ -416,7 +416,12 @@ story += [PageBreak(), P("7. Filter, amp and voice", "h1"), shot("filter_amp_lfo
 
 # 8
 story += [P("8. LFOs and the mod wheel", "h1"),
-    P("Two free-running LFOs, each with a shape, a destination, a rate and an amount."),
+    P("Two LFOs, each with a shape, a destination, a rate and an amount. Each one runs free in Hz or locks to the tempo."),
+    shot("lfo_sync.png", width=3.6 * inch, caption="LFO 1 synced to 1/4 notes, LFO 2 running free."),
+    P("<b>SYNC</b> sits above each LFO's Rate knob. With SYNC on, the LFO follows the DAW tempo (the Arp Tempo knob in the "
+      "standalone app) and the Rate knob turns into a note-value menu, from 4 bars down to 1/32, with dotted (D) and "
+      "triplet (T) values. While the DAW plays, a synced LFO follows the song position, so a wobble or a gate stays locked to "
+      "the bar however you start playback. With SYNC off, the free Rate knob sets the speed in Hz."),
     table([["SHAPE", "USE IT FOR"], ["Sine / Triangle", "Smooth vibrato, tremolo, gentle sweeps."],
            ["Saw / Square", "Rhythmic ramps and trills."], ["S&amp;H", "Random steps, one per cycle."],
            ["Drift", "A smoothed random walk: slow, organic movement. The best choice for vector and filter drift on pads."]],
@@ -428,11 +433,13 @@ story += [P("8. LFOs and the mod wheel", "h1"),
            ["Amp", "Tremolo."], ["Pan", "Auto-pan."]],
           [1.5 * inch, 5.0 * inch], accent=colors.HexColor("#5A3FB0")),
     Spacer(1, 6),
-    controls(["P_L1_RATE", "P_L1_AMT", "P_MW_DEST", "P_MW_AMT"],
-             {"P_L1_RATE": "LFO speed (LFO 2 has the same range).", "P_L1_AMT": "How much the LFO moves its destination.",
+    controls(["P_L1_SYNC", "P_L1_DIV", "P_L1_RATE", "P_L1_AMT", "P_MW_DEST", "P_MW_AMT"],
+             {"P_L1_SYNC": "Locks the LFO to the tempo (LFO 2 has its own switch).",
+              "P_L1_DIV": "With SYNC on: one LFO cycle per note value.",
+              "P_L1_RATE": "With SYNC off: LFO speed in Hz (LFO 2 has the same range).", "P_L1_AMT": "How much the LFO moves its destination.",
               "P_MW_DEST": "What the mod wheel controls: Vector X, Vector Y, Cutoff or LFO 1 depth (wheel-controlled vibrato).",
               "P_MW_AMT": "How far the wheel goes."}, accent=colors.HexColor("#5A3FB0"),
-             label={"P_L1_RATE": "Rate", "P_L1_AMT": "Amount"}),
+             label={"P_L1_SYNC": "Sync", "P_L1_DIV": "Sync rate", "P_L1_RATE": "Rate", "P_L1_AMT": "Amount"}),
 ]
 
 # 9
@@ -514,9 +521,8 @@ story += [P("12. Presets", "h1"),
     P(f"There are {len(PRESETS)} factory presets. Version 1.2 added ten to every category (Pad, Vector, Texture, Keys, "
       "Lead, Bass and Arp), voiced for synthwave, retrowave, house, trance, techno, dubstep, drum &amp; bass and witch house, "
       "including three Reese basses (Classic, Neuro and Liquid). All of them are level-matched, and none of them needs a "
-      "sample; only <b>Sample Morph (load D)</b> waits for you to load one. Presets with a tempo in their name "
-      "(<i>Wobble Bass (140 BPM)</i>, <i>Trance Gate Pad (138 BPM)</i>, <i>Pumping Dubstep Pad (140 BPM)</i>) use free-running "
-      "LFOs set for that tempo; change the LFO Rate to fit another one. On the wobble and growl presets the mod wheel adds depth."),
+      "sample; only <b>Sample Morph (load D)</b> waits for you to load one. The wobble, growl, gate, pump and screech presets "
+      "use tempo-synced LFOs, so they follow your song's tempo. On the wobble and growl presets the mod wheel adds depth."),
     P("To save, click <b>SAVE</b> and give the preset a name. User presets are plain XML files "
       "(<font face='Courier'>.bbpreset</font>) in <font face='Courier'>Documents/Blackbird/Presets</font>, so you can back them "
       "up and share them. <b>Open presets folder</b> in the browser takes you there. Your DAW also saves Blackbird's "
@@ -556,7 +562,7 @@ story += [PageBreak(), P("14. Parameter reference", "h1"),
             ("E_P3", "P3"), ("E_P4", "P4"), ("E_ATT", "Attack"), ("E_DEC", "Decay"), ("E_SUS", "Sustain"), ("E_REL", "Release")]],
           [1.3 * inch, 3.4 * inch, 1.8 * inch]),
     P("LFO 2", "h2"),
-    controls(["P_L2_RATE", "P_L2_SHAPE", "P_L2_DEST", "P_L2_AMT", "P_L1_SHAPE", "P_L1_DEST"], {}),
+    controls(["P_L2_RATE", "P_L2_SYNC", "P_L2_DIV", "P_L2_SHAPE", "P_L2_DEST", "P_L2_AMT", "P_L1_SHAPE", "P_L1_DEST"], {}),
 ]
 
 # 15

@@ -123,6 +123,9 @@ V arpBase()
 // LFO shortcuts
 V lfo1 (float shape, int dest, float rate, float amt) { return { { "l1Shape", shape }, { "l1Dest", (float) dest }, { "l1Rate", rate }, { "l1Amt", amt } }; }
 V lfo2 (float shape, int dest, float rate, float amt) { return { { "l2Shape", shape }, { "l2Dest", (float) dest }, { "l2Rate", rate }, { "l2Amt", amt } }; }
+// tempo sync: the LFO follows the DAW tempo at this note value (its Rate is kept for when Sync is switched off)
+V sync1 (int div) { return { { "l1Sync", 1 }, { "l1Div", (float) div } }; }
+V sync2 (int div) { return { { "l2Sync", 1 }, { "l2Div", (float) div } }; }
 
 std::vector<FactoryPreset> build()
 {
@@ -344,18 +347,18 @@ std::vector<FactoryPreset> build()
                        { "fltDrive", 0.35f }, { "aDec", 0.12f }, { "aSus", 0.35f }, { "aRel", 0.04f }, { "legato", 0 } } });
       p.push_back ({ "Psy Rolling Bass", "Bass", v }); }
 
-    // Dubstep: LFO wobble at 1/4 notes for 140 BPM. The mod wheel adds more wobble depth.
+    // Dubstep: tempo-synced 1/4-note wobble. The mod wheel adds more wobble depth.
     { V v = cat ({ bassBase(), E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.5f, 0.8f), E ('b', ENG_SUPERSAW, 0.25f, 0.6f, 0.3f, 0.0f, 0.6f),
                    V { { "cutoff", 300.0f }, { "reso", 0.45f }, { "fltEnv", 0.0f }, { "fltDrive", 0.65f }, { "fltKey", 0.2f },
                        { "aRel", 0.12f }, { "glide", 0.05f }, { "mwDest", MW_LFO1 }, { "mwAmt", 0.4f } },
-                   lfo1 (SINE, LD_CUTOFF, 2.333f, 0.55f) });
-      p.push_back ({ "Wobble Bass (140 BPM)", "Bass", v }); }
+                   lfo1 (SINE, LD_CUTOFF, 2.333f, 0.55f), sync1 (LDV_4) });
+      p.push_back ({ "Wobble Bass", "Bass", v }); }
 
     // Dubstep: talking "yoi" growl - a formant voice whose formants an LFO pushes around, over a saw body.
     { V v = cat ({ bassBase(), E ('a', ENG_VOCAL, 0.55f, 0.35f, 0.0f, 0.4f), E ('b', ENG_VACLASSIC, 0.0f, 0.5f, 0.5f, 0.6f, 0.55f),
                    V { { "cutoff", 1500.0f }, { "reso", 0.3f }, { "fltEnv", 0.0f }, { "fltDrive", 0.7f },
                        { "aRel", 0.12f }, { "glide", 0.05f }, { "mwDest", MW_LFO1 }, { "mwAmt", 0.4f } },
-                   lfo1 (TRI, LD_P2, 4.667f, 0.7f), lfo2 (SINE, LD_CUTOFF, 4.667f, 0.25f) });
+                   lfo1 (TRI, LD_P2, 4.667f, 0.7f), lfo2 (SINE, LD_CUTOFF, 4.667f, 0.25f), sync1 (LDV_8), sync2 (LDV_8) });
       p.push_back ({ "Yoi Growl Bass", "Bass", v }); }
 
     // Witch house: long, slowed 808-style sub with a slow slide between notes.
@@ -421,7 +424,7 @@ std::vector<FactoryPreset> build()
     { V v = cat ({ leadBase(), E ('a', ENG_FM, R_35, 0.6f, 0.6f, 0.4f), E ('b', ENG_VACLASSIC, 0.5f, 0.7f, 0.0f, 0.8f, 0.5f),
                    V { { "fltType", FT_BP }, { "cutoff", 1800.0f }, { "reso", 0.45f }, { "fltEnv", 0.2f }, { "fltDrive", 0.6f },
                        { "glide", 0.03f }, { "choMix", 0.0f }, { "dlyMix", 0.15f }, { "revMix", 0.15f } },
-                   lfo2 (SH, LD_P2, 5.8f, 0.5f) });
+                   lfo2 (SH, LD_P2, 5.8f, 0.5f), sync2 (LDV_8) });
       p.push_back ({ "Jump Up Screech", "Lead", v }); }
 
     // Witch house: slowed, detuned, drifting lead with a long glide and a dark, washy tail.
@@ -471,22 +474,22 @@ std::vector<FactoryPreset> build()
                    V { el ('b', "coarse", 12), { "cutoff", 5000.0f }, { "aAtt", 1.0f }, { "aRel", 3.5f }, { "revMix", 0.45f } } });
       p.push_back ({ "Euphoric Trance Pad", "Pad", v }); }
 
-    // Trance: gated pad - amp LFO chopping at 1/16 notes for 138 BPM.
+    // Trance: gated pad - a tempo-synced amp LFO chops it into 1/16 notes.
     { V v = cat ({ genrePad(), E ('a', ENG_SUPERSAW, 0.45f, 0.7f, 0.8f, 0.0f), E ('b', ENG_WAVETABLE, WT_ANALOG, 0.3f, 0.0f, 0.4f, 0.5f),
                    V { { "cutoff", 6000.0f }, { "aAtt", 0.05f }, { "aRel", 1.0f }, { "dlyMix", 0.12f }, { "revMix", 0.3f } },
-                   lfo1 (SINE, LD_AMP, 9.2f, 0.9f) });
-      p.push_back ({ "Trance Gate Pad (138 BPM)", "Pad", v }); }
+                   lfo1 (SINE, LD_AMP, 9.2f, 0.9f), sync1 (LDV_16) });
+      p.push_back ({ "Trance Gate Pad", "Pad", v }); }
 
     // Techno: Detroit strings - bright saw ensemble, moderate attack.
     { V v = cat ({ genrePad(), E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.0f, 0.8f), E ('b', ENG_SUPERSAW, 0.3f, 0.55f, 0.7f, 0.0f, 0.6f),
                    V { el ('a', "coarse", 12), { "cutoff", 4200.0f }, { "aAtt", 0.4f }, { "aRel", 1.6f }, { "choMix", 0.6f } } });
       p.push_back ({ "Detroit Strings", "Pad", v }); }
 
-    // Dubstep: melodic dubstep pad with a sidechain-style pump (saw LFO on amp, 1/4 notes at 140 BPM).
+    // Dubstep: melodic dubstep pad with a sidechain-style pump (saw LFO on amp, synced to 1/4 notes).
     { V v = cat ({ genrePad(), E ('a', ENG_SUPERSAW, 0.5f, 0.7f, 0.9f, 0.2f), E ('b', ENG_WAVETABLE, WT_GLASS, 0.5f, 0.0f, 0.6f, 0.45f),
                    V { { "cutoff", 5500.0f }, { "aAtt", 0.1f }, { "aRel", 1.5f }, { "revMix", 0.35f } },
-                   lfo1 (SAW, LD_AMP, 2.333f, 0.85f) });
-      p.push_back ({ "Pumping Dubstep Pad (140 BPM)", "Pad", v }); }
+                   lfo1 (SAW, LD_AMP, 2.333f, 0.85f), sync1 (LDV_4) });
+      p.push_back ({ "Pumping Dubstep Pad", "Pad", v }); }
 
     // Drum & bass: liquid pad - warm wavetable and soft vocal, long reverb.
     { V v = cat ({ genrePad(), E ('a', ENG_WAVETABLE, WT_ANALOG, 0.2f, 0.0f, 0.5f), E ('b', ENG_VOCAL, 0.7f, 0.4f, 0.15f, 0.8f, 0.5f),
@@ -609,11 +612,11 @@ std::vector<FactoryPreset> build()
                        { "dlyTime", 3 }, { "dlyMix", 0.3f }, { "revMix", 0.4f }, { "revSize", 0.85f } } });
       p.push_back ({ "Liquid Roller Arp", "Arp", v }); }
 
-    // Dubstep: laser arp - a fast saw LFO on pitch zaps each note.
+    // Dubstep: laser arp - a saw LFO on pitch, synced to the 1/8 arp, zaps each note.
     { V v = cat ({ arpBase(), E ('a', ENG_VACLASSIC, 0.5f, 0.6f, 0.0f, 0.5f),
                    V { { "arpRate", 1 }, { "arpOct", 2 }, { "cutoff", 3500.0f }, { "reso", 0.3f }, { "aDec", 0.3f },
                        { "choMix", 0.0f }, { "dlyMix", 0.25f } },
-                   lfo1 (SAW, LD_PITCH, 9.333f, 0.5f) });
+                   lfo1 (SAW, LD_PITCH, 9.333f, 0.5f), sync1 (LDV_8) });
       p.push_back ({ "Laser Zap Arp", "Arp", v }); }
 
     // Witch house: slow descending 1/8 arp of ghostly voice + bell into a huge space.
@@ -683,7 +686,7 @@ std::vector<FactoryPreset> build()
                    E ('c', ENG_VOCAL, 0.45f, 0.5f, 0.0f, 0.4f), E ('d', ENG_FM, R_1, 0.5f, 0.6f, 0.0f),
                    V { { "cutoff", 1800.0f }, { "reso", 0.3f }, { "fltEnv", 0.0f }, { "fltDrive", 0.7f }, { "glide", 0.05f },
                        { "mwDest", MW_LFO1 }, { "mwAmt", 0.4f } },
-                   lfo1 (SINE, LD_VECX, 2.333f, 0.8f), lfo2 (SINE, LD_CUTOFF, 4.667f, 0.2f) });
+                   lfo1 (SINE, LD_VECX, 2.333f, 0.8f), lfo2 (SINE, LD_CUTOFF, 4.667f, 0.2f), sync1 (LDV_4), sync2 (LDV_8) });
       p.push_back ({ "Formant Wobble Vector", "Vector", v }); }
 
     // Drum & bass: neuro morph - a slow LFO drags the vector from Reese to FM metal and back.
@@ -761,7 +764,7 @@ std::vector<FactoryPreset> build()
     { V v = cat ({ genrePad(), E ('a', ENG_FM, R_35, 0.6f, 0.8f, 0.0f), E ('b', ENG_VACLASSIC, 0.5f, 0.8f, 0.0f, 1.0f, 0.5f),
                    V { { "fltType", FT_BP }, { "cutoff", 1500.0f }, { "reso", 0.6f }, { "fltDrive", 0.8f }, { "fltEnv", 0.0f },
                        { "aAtt", 0.01f }, { "aRel", 0.8f }, { "choMix", 0.0f }, { "dlyMix", 0.2f } },
-                   lfo1 (SH, LD_P2, 9.333f, 0.6f), lfo2 (SH, LD_CUTOFF, 4.667f, 0.4f) });
+                   lfo1 (SH, LD_P2, 9.333f, 0.6f), lfo2 (SH, LD_CUTOFF, 4.667f, 0.4f), sync1 (LDV_16), sync2 (LDV_8) });
       p.push_back ({ "Tearout Screech FX", "Texture", v }); }
 
     // Drum & bass: jungle atmosphere - a breathy vocal wash with dub echoes.
@@ -828,7 +831,7 @@ std::vector<FactoryPreset> build()
           { "Organ House Bass", 2.0f },
           { "Acid 303 Bass", 1.5f },
           { "Psy Rolling Bass", 6.0f },
-          { "Wobble Bass (140 BPM)", 2.5f },
+          { "Wobble Bass", 2.5f },
           { "Yoi Growl Bass", 1.0f },
           { "Drag 808 Sub", 2.5f },
           { "Sunset Sync Lead", -2.5f },
@@ -839,7 +842,7 @@ std::vector<FactoryPreset> build()
           { "Peak Time Acid Lead", -1.5f },
           { "Dub Siren", -6.0f },
           { "Melodic Dubstep Lead", -2.0f },
-          { "Jump Up Screech", -0.5f },
+          { "Jump Up Screech", 0.0f },
           { "Slowed Ghost Lead", -1.0f },
           { "Night Drive Juno Pad", -9.0f },
           { "VHS String Machine", -6.0f },
@@ -847,9 +850,9 @@ std::vector<FactoryPreset> build()
           { "Rainy Neon Pad", -5.5f },
           { "French Filter Pad", -4.0f },
           { "Euphoric Trance Pad", -4.5f },
-          { "Trance Gate Pad (138 BPM)", -2.5f },
+          { "Trance Gate Pad", -2.5f },
           { "Detroit Strings", -5.0f },
-          { "Pumping Dubstep Pad (140 BPM)", -3.0f },
+          { "Pumping Dubstep Pad", -3.0f },
           { "Liquid DnB Pad", -10.0f },
           { "DX Electric Piano", 4.0f },
           { "Miami Bell Keys", -1.0f },
@@ -887,7 +890,7 @@ std::vector<FactoryPreset> build()
           { "Neon Rain FX", 3.0f },
           { "Filter Sweep Riser", -4.0f },
           { "Breakdown Shimmer", 0.5f },
-          { "Tearout Screech FX", -5.5f },
+          { "Tearout Screech FX", -6.0f },
           { "Jungle Atmosphere", -7.0f },
           { "Haunted Music Box", 4.0f },
           { "Occult Drone", -3.5f } };

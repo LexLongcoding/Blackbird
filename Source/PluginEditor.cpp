@@ -22,6 +22,8 @@ BlackbirdRoot::BlackbirdRoot (BlackbirdProcessor& p)
       legato (ctx, P_LEGATO, "Legato", col::gold),
       l1Shape (ctx, P_L1_SHAPE, col::violet), l1Dest (ctx, P_L1_DEST, col::violet),
       l2Shape (ctx, P_L2_SHAPE, col::violet), l2Dest (ctx, P_L2_DEST, col::violet),
+      l1Sync (ctx, P_L1_SYNC, "Sync", col::violet), l2Sync (ctx, P_L2_SYNC, "Sync", col::violet),
+      l1Div (ctx, P_L1_DIV, col::violet), l2Div (ctx, P_L2_DIV, col::violet),
       arpOn (ctx, P_ARP_ON, "On", col::red), arpHold (ctx, P_ARP_HOLD, "Hold", col::red),
       arpMode (ctx, P_ARP_MODE, col::red), arpRate (ctx, P_ARP_RATE, col::red),
       choOn (ctx, P_CHO_ON, "On", col::magenta),
@@ -93,6 +95,14 @@ BlackbirdRoot::BlackbirdRoot (BlackbirdProcessor& p)
     l1Amt = knob (P_L1_AMT, "Amount", col::violet);
     l2Rate = knob (P_L2_RATE, "Rate", col::violet);
     l2Amt = knob (P_L2_AMT, "Amount", col::violet);
+    for (auto* c : std::initializer_list<juce::Component*> { &l1Sync, &l2Sync, &l1Div, &l2Div }) addAndMakeVisible (*c);
+    for (auto* t : { &l1Sync, &l2Sync })
+    {
+        t->getProperties().set ("pill", true);
+        t->setTooltip ("SYNC on: the LFO follows the DAW tempo (or the Arp Tempo in standalone) and locks to the bar while the "
+                       "DAW plays; pick a note value from the menu.\nSYNC off: the free Rate knob sets the speed in Hz.");
+    }
+    for (auto* d : { &l1Div, &l2Div }) d->setTooltip ("Tempo-synced LFO rate: one LFO cycle per note value.");
 
     // ---- arp
     for (auto* c : std::initializer_list<juce::Component*> { &arpOn, &arpHold, &arpMode, &arpRate }) addAndMakeVisible (*c);
@@ -227,16 +237,22 @@ void BlackbirdRoot::resized()
     {
         auto c = lfoSection.getBounds().reduced (8, 0).withTrimmedTop (24).withTrimmedBottom (4);
         auto r1 = c.removeFromTop (c.getHeight() / 2), r2 = c;
-        auto place = [] (juce::Rectangle<int> r, juce::ComboBox& shape, juce::ComboBox& dest, Knob& rate, Knob& amt) {
+        auto place = [] (juce::Rectangle<int> r, juce::ComboBox& shape, juce::ComboBox& dest, juce::Button& sync,
+                         juce::ComboBox& div, Knob& rate, Knob& amt) {
             auto left = r.removeFromLeft (150).reduced (18, 0);
             auto stack = left.withSizeKeepingCentre (left.getWidth(), 52);
             shape.setBounds (stack.removeFromTop (23));
             stack.removeFromTop (6);
             dest.setBounds (stack.removeFromTop (23));
             layoutRow (r, { &rate, &amt });
+            // rate column: SYNC button on top, then either the note-value menu (synced) or the free Rate knob
+            auto rateCol = rate.getBounds();
+            sync.setBounds (rateCol.removeFromTop (18).withSizeKeepingCentre (58, 17));
+            rate.setBounds (rateCol);
+            div.setBounds (rateCol.withTrimmedBottom (12).withSizeKeepingCentre (76, 24));
         };
-        place (r1, l1Shape, l1Dest, *l1Rate, *l1Amt);
-        place (r2, l2Shape, l2Dest, *l2Rate, *l2Amt);
+        place (r1, l1Shape, l1Dest, l1Sync, l1Div, *l1Rate, *l1Amt);
+        place (r2, l2Shape, l2Dest, l2Sync, l2Div, *l2Rate, *l2Amt);
     }
 
     arpSection.setBounds (1136, 490, 288, 200);
@@ -384,6 +400,11 @@ void BlackbirdRoot::tick()
     const bool sync = proc.param (P_DLY_SYNC)->getValue() > 0.5f;
     dlyTime.setVisible (sync);
     dlyMs->setVisible (! sync);
+    const bool s1 = proc.param (P_L1_SYNC)->getValue() > 0.5f, s2 = proc.param (P_L2_SYNC)->getValue() > 0.5f;
+    l1Div.setVisible (s1);
+    l1Rate->setVisible (! s1);
+    l2Div.setVisible (s2);
+    l2Rate->setVisible (! s2);
     float lvl = proc.synth.dispLevel.load();
     meterLevel = juce::jmax (lvl, meterLevel * 0.88f);
     repaint (voiceLedArea.expanded (10));

@@ -6,7 +6,16 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.2.0
+## New in 1.3.0
+- **LFO tempo sync.** Each LFO has a **SYNC** button above its Rate knob. With SYNC on, the LFO follows the DAW tempo
+  (the Arp Tempo knob in standalone) and the Rate knob becomes a note-value menu: 4 bars down to 1/32, with dotted and
+  triplet values. While the DAW plays, a synced LFO follows the song position, so wobbles, gates and pumps stay locked to the bar.
+- The genre presets that wobble, growl, gate, pump or screech now use synced LFOs, so they fit any tempo. The tempo is gone
+  from their names: **Wobble Bass**, **Trance Gate Pad** and **Pumping Dubstep Pad**.
+- Sync is off by default, so your own presets and saved projects sound exactly as before.
+- Manual and screenshots updated.
+
+## 1.2.0
 - **70 new factory presets: ten more in every category** (Pad, Vector, Texture, Keys, Lead, Bass, Arp), 86 in all.
   They're voiced for **synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house**.
 - **Reese basses:** Classic Reese, Neuro Reese (the mod wheel opens the filter) and Liquid Reese, plus Neuro Vector Morph,

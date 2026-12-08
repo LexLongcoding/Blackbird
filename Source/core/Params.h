@@ -59,6 +59,8 @@ enum ParamId
     P_REV_ON, P_REV_SIZE, P_REV_DAMP, P_REV_PREDELAY, P_REV_MOD, P_REV_WIDTH, P_REV_MIX,
     // added in 1.1 (appended so existing parameter indices and host automation stay put)
     P_CHO_ON,
+    // added in 1.3: tempo sync for the LFOs (appended for the same reason)
+    P_L1_SYNC, P_L1_DIV, P_L2_SYNC, P_L2_DIV,
     P_NUM_PARAMS
 };
 
@@ -69,6 +71,8 @@ enum MwDest { MW_OFF, MW_VECX, MW_VECY, MW_CUTOFF, MW_LFO1 };
 enum FilterType { FT_LP24, FT_LP12, FT_BP, FT_HP };
 enum ArpMode { AM_UP, AM_DOWN, AM_UPDOWN, AM_RANDOM, AM_ORDER };
 enum DelayMode { DM_ANALOG, DM_ANALOG_PINGPONG, DM_DIGITAL };
+// LFO sync note values (D = dotted, T = triplet), the same set and order as BasslineYF21
+enum LfoDiv { LDV_4BAR, LDV_2BAR, LDV_1BAR, LDV_2, LDV_4D, LDV_4, LDV_4T, LDV_8D, LDV_8, LDV_8T, LDV_16D, LDV_16, LDV_16T, LDV_32, LDV_COUNT };
 
 const std::vector<ParamSpec>& paramSpecs();
 int findParam (const std::string& id); // -1 if not found
@@ -80,4 +84,5 @@ std::string engineParamText (int engine, int p, float v); // display text
 const char* wavetableBankName (int bank);
 int wavetableBankFromParam (float v);
 float fmRatioFromParam (float v);
+double lfoDivBeats (int div);                         // length of one LFO cycle in quarter notes
 } // namespace bb

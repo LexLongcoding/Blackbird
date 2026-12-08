@@ -95,7 +95,7 @@ private:
     void keyOff (int note, const float* p);
     void voiceOn (int note, float vel, const float* p);
     void voiceOff (int note, const float* p);
-    float lfoValue (int idx, int shape, float rate, int n);
+    float lfoValue (int idx, int shape, float rate, int n, double lockedPhase);
 
     float sr = 48000.0f;
     std::array<Voice, kMaxVoices> voices;
