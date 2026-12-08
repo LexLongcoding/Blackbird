@@ -6,7 +6,20 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.1.1
+## New in 1.2.0
+- **70 new factory presets: ten more in every category** (Pad, Vector, Texture, Keys, Lead, Bass, Arp), 86 in all.
+  They're voiced for **synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house**.
+- **Reese basses:** Classic Reese, Neuro Reese (the mod wheel opens the filter) and Liquid Reese, plus Neuro Vector Morph,
+  which drags the vector between a Reese and FM metal.
+- Also new: wobble and "yoi" growl basses (the mod wheel adds wobble), acid 303, Hoover, dub siren, trance gate and pumping pads,
+  DX electric piano, deep house and dub techno chords, and witch house choirs, drones and a haunted music box.
+- **No samples needed:** none of the new presets uses the Sample engine. The preset test now fails if a preset
+  needs a sample without saying so in its name.
+- **Level-matched:** every new preset is played in its role (bass line, melody, stabs or held chord) and matched to the
+  loudness of the original bank (`Tests/loudness.cpp`).
+- The original 16 presets are unchanged and keep their program numbers, so existing projects load as before.
+
+## 1.1.1
 - Manual and README screenshots updated to show the new chorus ON switch and the delay SYNC button.
   No sound or plugin changes from 1.1.0.
 
