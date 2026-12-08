@@ -75,10 +75,24 @@ global, so they stay put when you change presets.
 ## Presets
 
 Click the preset screen to browse, use `<` and `>` to step through, and **SAVE** to store your own. User presets are
-plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`. There are 16 factory presets, mostly pads: Blackbird Pad,
-JP Supersaw Strings, Choir of Glass, Breathing Vox, Analog Brass Pad, Wave Sequence Dawn, VS Digital Pad, SY Bell Pad,
-Wavestation Drift, Dark Matter, Sample Morph (load D), Self-Osc Space, Tape Echo Keys, JP Trance Lead, Glide Bass and
-Crystal Arp.
+plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`.
+
+There are **86 factory presets** in seven categories. The original 16 are mostly pads. Version 1.2 added **ten to every
+category**, voiced for synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house. None of
+them needs a sample (only *Sample Morph (load D)* waits for you to load one), and all of them are level-matched.
+
+| Category | New in 1.2 |
+|---|---|
+| Bass | Classic Reese, Neuro Reese, Liquid Reese, Outrun Rolling Bass, Organ House Bass, Acid 303 Bass, Psy Rolling Bass, Wobble Bass (140 BPM), Yoi Growl Bass, Drag 808 Sub |
+| Lead | Sunset Sync Lead, Darksynth Saw Lead, Uplifting Supersaw Lead, Goa FM Lead, Rave Hoover, Peak Time Acid Lead, Dub Siren, Melodic Dubstep Lead, Jump Up Screech, Slowed Ghost Lead |
+| Pad | Night Drive Juno Pad, VHS String Machine, Midnight Choir, Rainy Neon Pad, French Filter Pad, Euphoric Trance Pad, Trance Gate Pad (138 BPM), Detroit Strings, Pumping Dubstep Pad (140 BPM), Liquid DnB Pad |
+| Keys | DX Electric Piano, Miami Bell Keys, Tape Warp Keys, Deep House Chord, Organ Stab, Piano House Keys, Dub Techno Chord, Rave Chord Stab, Atmospheric Bells, Funeral Organ |
+| Arp | Chrome Arp, Grid Runner Arp, Hands Up Arp, Trance Pluck Arp, Warehouse Arp, Minimal Blip Arp, Deep House Pluck Arp, Liquid Roller Arp, Laser Zap Arp, Witching Hour Arp |
+| Vector | Outrun Wave Sequence, Neon Vector Pad, Cyber Vector Brass, House Vox Morph, Trance Vector Sweep, Techno Vector Sequence, Formant Wobble Vector, Neuro Vector Morph, Coven Choir, Hex Vector Drift |
+| Texture | Dystopia Drone, Berlin Drone, Rumble Sub, Neon Rain FX, Filter Sweep Riser, Breakdown Shimmer, Tearout Screech FX, Jungle Atmosphere, Haunted Music Box, Occult Drone |
+
+Presets with a tempo in their name use free-running LFOs set for that tempo; change the LFO Rate to fit another one.
+On the wobble and growl presets the mod wheel adds depth.
 
 ## Offline engine test
 
@@ -88,6 +102,10 @@ build on silence, clipping or NaNs:
 ```bash
 c++ -std=c++17 -O2 Tests/presets.cpp Source/FactoryPresets.cpp Source/core/*.cpp -o preset_test && ./preset_test
 ```
+
+It also fails if a preset needs a sample without saying so in its name. `Tests/loudness.cpp` plays every preset in its
+role (bass line, melody, stabs or a held chord), measures K-weighted loudness and prints the Master setting that matches
+it to the rest of the bank (`./loudness table` prints the table used in `FactoryPresets.cpp`).
 
 `Tests/render.cpp` renders every engine, the vector envelope, the arp, the filter modes and the delay's
 self-oscillation to WAV files for listening.

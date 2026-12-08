@@ -511,6 +511,12 @@ story += [PageBreak(), P("11. MIDI learn", "h1"),
 story += [P("12. Presets", "h1"),
     P("Click the <b>preset screen</b> to open the browser: factory presets are grouped by category, and your own "
       "presets appear under <b>User</b>. The \u2039 \u203a buttons step through the whole list. <b>Init</b> resets every control."),
+    P(f"There are {len(PRESETS)} factory presets. Version 1.2 added ten to every category (Pad, Vector, Texture, Keys, "
+      "Lead, Bass and Arp), voiced for synthwave, retrowave, house, trance, techno, dubstep, drum &amp; bass and witch house, "
+      "including three Reese basses (Classic, Neuro and Liquid). All of them are level-matched, and none of them needs a "
+      "sample; only <b>Sample Morph (load D)</b> waits for you to load one. Presets with a tempo in their name "
+      "(<i>Wobble Bass (140 BPM)</i>, <i>Trance Gate Pad (138 BPM)</i>, <i>Pumping Dubstep Pad (140 BPM)</i>) use free-running "
+      "LFOs set for that tempo; change the LFO Rate to fit another one. On the wobble and growl presets the mod wheel adds depth."),
     P("To save, click <b>SAVE</b> and give the preset a name. User presets are plain XML files "
       "(<font face='Courier'>.bbpreset</font>) in <font face='Courier'>Documents/Blackbird/Presets</font>, so you can back them "
       "up and share them. <b>Open presets folder</b> in the browser takes you there. Your DAW also saves Blackbird's "
