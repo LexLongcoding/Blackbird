@@ -53,6 +53,8 @@ private:
     bbui::LearnToggle legato;
     bbui::Section lfoSection { "LFO", bbui::col::violet };
     bbui::LearnCombo l1Shape, l1Dest, l2Shape, l2Dest;
+    bbui::LearnToggle l1Sync, l2Sync;
+    bbui::LearnCombo l1Div, l2Div;
     std::unique_ptr<Knob> l1Rate, l1Amt, l2Rate, l2Amt;
     bbui::Section arpSection { "Arpeggiator", bbui::col::red };
     bbui::LearnToggle arpOn, arpHold;

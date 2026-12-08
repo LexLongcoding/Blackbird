@@ -277,14 +277,22 @@ void Synth::handleMidi (const MidiEvent& e, const float* p)
     }
 }
 
-float Synth::lfoValue (int i, int shape, float rate, int n)
+// lockedPhase >= 0: a tempo-synced LFO following the host's song position, so it lands on the beat
+float Synth::lfoValue (int i, int shape, float rate, int n, double lockedPhase)
 {
-    float prev = lfoPh[i];
-    lfoPh[i] += rate * (float) n / sr;
     bool wrapped = false;
-    if (lfoPh[i] >= 1.0f) { lfoPh[i] -= std::floor (lfoPh[i]); wrapped = true; }
+    if (lockedPhase >= 0.0)
+    {
+        const float next = (float) lockedPhase;
+        wrapped = next < lfoPh[i];
+        lfoPh[i] = next;
+    }
+    else
+    {
+        lfoPh[i] += rate * (float) n / sr;
+        if (lfoPh[i] >= 1.0f) { lfoPh[i] -= std::floor (lfoPh[i]); wrapped = true; }
+    }
     float ph = lfoPh[i];
-    (void) prev;
     switch (shape)
     {
         case 0: return fastSin (ph);
@@ -359,8 +367,16 @@ void Synth::process (float* L, float* R, int n, const float* p, const SampleData
 
         // modulation frame
         ModFrame m;
-        float l1 = lfoValue (0, (int) p[P_L1_SHAPE], p[P_L1_RATE], len);
-        float l2 = lfoValue (1, (int) p[P_L2_SHAPE], p[P_L2_RATE], len);
+        // LFO rate: free in Hz, or synced to a note value at the DAW tempo (Arp Tempo in standalone).
+        // While the host plays, a synced LFO follows the song position so it stays locked to the bar.
+        auto lfo = [&] (int i, int shapeP, int rateP, int syncP, int divP) {
+            if (p[syncP] < 0.5f) return lfoValue (i, (int) p[shapeP], p[rateP], len, -1.0);
+            const double beats = lfoDivBeats ((int) p[divP]);
+            const double phase = hostSync ? ppq / beats - std::floor (ppq / beats) : -1.0;
+            return lfoValue (i, (int) p[shapeP], (float) (bpm / 60.0 / beats), len, phase);
+        };
+        float l1 = lfo (0, P_L1_SHAPE, P_L1_RATE, P_L1_SYNC, P_L1_DIV);
+        float l2 = lfo (1, P_L2_SHAPE, P_L2_RATE, P_L2_SYNC, P_L2_DIV);
         const int mwDest = (int) p[P_MW_DEST];
         const float wheel = modWheel * p[P_MW_AMT];
         float a1 = p[P_L1_AMT], a2 = p[P_L2_AMT];

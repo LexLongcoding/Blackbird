@@ -30,6 +30,10 @@ const char* engineName (int e) { return (e >= 0 && e < ENG_COUNT) ? kEngineNames
 const char* engineParamLabel (int e, int p) { return (e >= 0 && e < ENG_COUNT && p >= 0 && p < 4) ? kEngineLabels[e][p] : ""; }
 const char* wavetableBankName (int b) { return (b >= 0 && b < kNumBanks) ? kBankNames[b] : "?"; }
 int wavetableBankFromParam (float v) { int b = (int) (v * kNumBanks); return b < 0 ? 0 : (b >= kNumBanks ? kNumBanks - 1 : b); }
+static const double kLfoDivBeats[LDV_COUNT] = { 16.0, 8.0, 4.0, 2.0, 1.5, 1.0, 2.0 / 3.0, 0.75, 0.5, 1.0 / 3.0, 0.375, 0.25,
+                                                 1.0 / 6.0, 0.125 };
+double lfoDivBeats (int div) { return kLfoDivBeats[div < 0 ? 0 : (div >= LDV_COUNT ? LDV_COUNT - 1 : div)]; }
+
 float fmRatioFromParam (float v)
 {
     int i = (int) (v * kNumRatios);
@@ -188,6 +192,13 @@ static std::vector<ParamSpec> build()
     F (P_REV_MIX, "revMix", "Reverb Mix", 0.0f, 1.0f, 0.3f);
     // default on, so sessions and presets saved before this switch existed sound the same
     B (P_CHO_ON, "choOn", "Chorus On", true);
+    // LFO tempo sync (off by default, so older sessions and presets run free as before)
+    std::vector<std::string> divs { "4 bars", "2 bars", "1 bar", "1/2", "1/4D", "1/4", "1/4T", "1/8D", "1/8", "1/8T", "1/16D",
+                                    "1/16", "1/16T", "1/32" };
+    B (P_L1_SYNC, "l1Sync", "LFO1 Sync", false);
+    C (P_L1_DIV, "l1Div", "LFO1 Sync Rate", divs, LDV_4);
+    B (P_L2_SYNC, "l2Sync", "LFO2 Sync", false);
+    C (P_L2_DIV, "l2Div", "LFO2 Sync Rate", divs, LDV_4);
     return s;
 }
 

@@ -50,7 +50,8 @@ shows what you're actually hearing.
 **Samples.** Set an element to *Sample* and click **LOAD**, or just drag an audio file onto the element's panel.
 
 **Voice.** JP-style multimode filter (LP24 ladder, LP12, BP, HP) with drive and its own envelope, an amp envelope,
-16-voice poly or **MONO** with legato and glide, two LFOs (including a smooth random *Drift* shape) and an
+16-voice poly or **MONO** with legato and glide, two LFOs (including a smooth random *Drift* shape), each free in Hz or
+**synced to the tempo** (4 bars to 1/32, dotted and triplet, locked to the bar while the DAW plays), and an
 **arpeggiator** with an on/off switch, 5 modes, 1-4 octaves, gate and hold, synced to the host.
 
 **Effects.** A JP-style chorus, then an **Analog Delay** inspired by the analog (orange) mode of the
@@ -83,16 +84,16 @@ them needs a sample (only *Sample Morph (load D)* waits for you to load one), an
 
 | Category | New in 1.2 |
 |---|---|
-| Bass | Classic Reese, Neuro Reese, Liquid Reese, Outrun Rolling Bass, Organ House Bass, Acid 303 Bass, Psy Rolling Bass, Wobble Bass (140 BPM), Yoi Growl Bass, Drag 808 Sub |
+| Bass | Classic Reese, Neuro Reese, Liquid Reese, Outrun Rolling Bass, Organ House Bass, Acid 303 Bass, Psy Rolling Bass, Wobble Bass, Yoi Growl Bass, Drag 808 Sub |
 | Lead | Sunset Sync Lead, Darksynth Saw Lead, Uplifting Supersaw Lead, Goa FM Lead, Rave Hoover, Peak Time Acid Lead, Dub Siren, Melodic Dubstep Lead, Jump Up Screech, Slowed Ghost Lead |
-| Pad | Night Drive Juno Pad, VHS String Machine, Midnight Choir, Rainy Neon Pad, French Filter Pad, Euphoric Trance Pad, Trance Gate Pad (138 BPM), Detroit Strings, Pumping Dubstep Pad (140 BPM), Liquid DnB Pad |
+| Pad | Night Drive Juno Pad, VHS String Machine, Midnight Choir, Rainy Neon Pad, French Filter Pad, Euphoric Trance Pad, Trance Gate Pad, Detroit Strings, Pumping Dubstep Pad, Liquid DnB Pad |
 | Keys | DX Electric Piano, Miami Bell Keys, Tape Warp Keys, Deep House Chord, Organ Stab, Piano House Keys, Dub Techno Chord, Rave Chord Stab, Atmospheric Bells, Funeral Organ |
 | Arp | Chrome Arp, Grid Runner Arp, Hands Up Arp, Trance Pluck Arp, Warehouse Arp, Minimal Blip Arp, Deep House Pluck Arp, Liquid Roller Arp, Laser Zap Arp, Witching Hour Arp |
 | Vector | Outrun Wave Sequence, Neon Vector Pad, Cyber Vector Brass, House Vox Morph, Trance Vector Sweep, Techno Vector Sequence, Formant Wobble Vector, Neuro Vector Morph, Coven Choir, Hex Vector Drift |
 | Texture | Dystopia Drone, Berlin Drone, Rumble Sub, Neon Rain FX, Filter Sweep Riser, Breakdown Shimmer, Tearout Screech FX, Jungle Atmosphere, Haunted Music Box, Occult Drone |
 
-Presets with a tempo in their name use free-running LFOs set for that tempo; change the LFO Rate to fit another one.
-On the wobble and growl presets the mod wheel adds depth.
+The wobble, growl, gate, pump and screech presets use tempo-synced LFOs, so they follow your song's tempo. On the wobble
+and growl presets the mod wheel adds depth.
 
 ## Offline engine test
 

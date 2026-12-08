@@ -47,6 +47,48 @@ int main()
         std::printf ("%-30s %-8s peak %.3f rms %.4f %s\n", fp.name.c_str(), fp.category.c_str(), peak, rms, nan ? "NAN!" : "");
         if (nan || rms < 0.005 || peak > 0.999f) { std::printf ("  !! level check failed\n"); ++bad; }
     }
+    // LFO sync: a synced amp LFO must follow the host's tempo and bar position. Hold a chord on Pumping Dubstep Pad
+    // (saw LFO on amp, 1/4 notes) at 140 BPM with the transport running from bar 1, starting at an odd song position.
+    {
+        const FactoryPreset* pump = nullptr;
+        for (auto& fp : factoryPresets()) if (fp.name == "Pumping Dubstep Pad") pump = &fp;
+        if (! pump) { std::printf ("  !! Pumping Dubstep Pad missing\n"); ++bad; }
+        else
+        {
+            std::vector<float> p (P_NUM_PARAMS);
+            for (int i = 0; i < P_NUM_PARAMS; ++i) p[(size_t) i] = paramSpecs()[(size_t) i].def;
+            for (auto& kv : pump->values) p[(size_t) findParam (kv.first)] = kv.second;
+            p[P_REV_ON] = 0; p[P_DLY_ON] = 0; p[P_CHO_ON] = 0;   // dry, so the level is the LFO
+            Synth syn; syn.prepare (sr, block);
+            const SampleData* none[4] = { nullptr, nullptr, nullptr, nullptr };
+            const double bpm = 140.0, startPpq = 7.3;
+            std::vector<float> L (block), R (block), env;
+            for (int pos = 0; pos < sr * 4; pos += block)
+            {
+                MidiEvent ev[3]; int ne = 0;
+                if (pos == 0) { ev[ne++] = { 0, 0x90, 48, 100 }; ev[ne++] = { 0, 0x90, 55, 100 }; ev[ne++] = { 0, 0x90, 63, 100 }; }
+                HostInfo h; h.bpm = bpm; h.playing = true; h.hasPpq = true; h.ppq = startPpq + (double) pos / sr * bpm / 60.0;
+                syn.process (L.data(), R.data(), block, p.data(), none, ev, ne, h);
+                for (int i = 0; i < block; ++i) env.push_back (std::abs (L[(size_t) i]));
+            }
+            // average level in the 40 ms just after each beat vs. the 40 ms just before the next one
+            const double spb = sr * 60.0 / bpm;
+            double early = 0, late = 0; int beats = 0;
+            for (double beat = std::ceil (startPpq); ; beat += 1.0)
+            {
+                const long b0 = (long) ((beat - startPpq) * spb), b1 = (long) ((beat + 1.0 - startPpq) * spb);
+                if (b0 < sr) continue;                       // let the attack settle
+                if (b1 >= (long) env.size()) break;
+                const long w = sr / 25;
+                for (long i = 0; i < w; ++i) { early += env[(size_t) (b0 + 200 + i)]; late += env[(size_t) (b1 - w + i)]; }
+                ++beats;
+            }
+            const double ratioDb = 20.0 * std::log10 ((late + 1e-9) / (early + 1e-9));
+            std::printf ("LFO sync: %d beats at %.0f BPM, end of beat is %.1f dB louder than its start (pump on the beat)\n", beats, bpm, ratioDb);
+            if (beats < 4 || ratioDb < 6.0) { std::printf ("  !! synced LFO is not locked to the beat\n"); ++bad; }
+        }
+    }
+
     std::printf ("%d problems\n", bad);
     return bad == 0 ? 0 : 1;
 }
