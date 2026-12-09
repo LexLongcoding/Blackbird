@@ -26,7 +26,7 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 20.0; }
     int getNumPrograms() override;
-    int getCurrentProgram() override { return currentProgram; }
+    int getCurrentProgram() override { return currentProgram.load(); }
     void setCurrentProgram (int index) override;
     const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
@@ -57,7 +57,7 @@ public:
     struct PresetEntry { juce::String name, category; bool factory; int factoryIndex; juce::File file; };
     void refreshPresetList();
     const std::vector<PresetEntry>& getPresetList() const { return presetList; }
-    void loadPresetAt (int index);
+    void loadPresetAt (int index) { loadPreset (index, false); }
     void loadInit();
     bool saveUserPreset (const juce::String& name);
     juce::File getUserPresetFolder() const;
@@ -70,6 +70,9 @@ public:
 private:
     void timerCallback() override;
     void applyValues (const std::map<juce::String, float>& values, bool resetOthersToDefault);
+    void loadPreset (int index, bool fromHost);
+    void presetChanged();
+    int findPresetIndex (const juce::String& name) const;
     juce::ValueTree buildStateTree();
     void restoreFromTree (const juce::ValueTree& tree, bool includeSamples);
     void loadMidiMap();
@@ -94,7 +97,12 @@ private:
     std::vector<PresetEntry> presetList;
     juce::String currentPresetName { "Init" };
     int currentPresetIndex = -1;
-    int currentProgram = 0;
+    // The host's program (Cubase's preset box) follows the preset picked in the UI and is saved with the
+    // project, so both always point at the same patch. currentProgram is the factory preset index.
+    std::atomic<int> currentProgram { 0 };
+    std::atomic<bool> hostProgramDirty { false };   // tell the host about currentProgram (from the timer)
+    std::atomic<bool> presetUiDirty { false };      // repaint the preset screen (from the timer)
+    std::atomic<juce::uint32> restoredAtMs { 0 };   // when the project state was last restored
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BlackbirdProcessor)
 };
