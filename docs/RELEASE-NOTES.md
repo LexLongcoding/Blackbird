@@ -6,7 +6,15 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.3.0
+## New in 1.3.1
+- **Your DAW's preset box and Blackbird's preset screen now stay in sync.** Picking a factory preset in Blackbird moves the
+  host's preset (program) box to it, and the selection is saved with the project. Before, Cubase could show a different
+  preset and load that one when the project was reopened, instead of the patch you'd saved.
+- Projects saved with earlier versions now reopen with the patch Blackbird showed when you saved them.
+- The host's preset list holds the factory presets. With one of your own presets (or Init) loaded, the host box keeps
+  showing the last factory preset, but it no longer replaces your patch.
+
+## 1.3.0
 - **LFO tempo sync.** Each LFO has a **SYNC** button above its Rate knob. With SYNC on, the LFO follows the DAW tempo
   (the Arp Tempo knob in standalone) and the Rate knob becomes a note-value menu: 4 bars down to 1/32, with dotted and
   triplet values. While the DAW plays, a synced LFO follows the song position, so wobbles, gates and pumps stay locked to the bar.

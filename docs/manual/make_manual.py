@@ -527,6 +527,9 @@ story += [P("12. Presets", "h1"),
       "(<font face='Courier'>.bbpreset</font>) in <font face='Courier'>Documents/Blackbird/Presets</font>, so you can back them "
       "up and share them. <b>Open presets folder</b> in the browser takes you there. Your DAW also saves Blackbird's "
       "full state with each project."),
+    P("The factory presets are also your DAW's program list. Picking a factory preset in Blackbird moves the DAW's "
+      "preset box to it, and the choice is saved with the project, so the two always agree and a reopened project loads "
+      "the patch you saved. With one of your own presets (or Init) loaded, the DAW box keeps showing the last factory preset."),
     CondPageBreak(4.5 * inch), P("Factory presets", "h2"),
     table([["PRESET", "CATEGORY"]] + [[f"<b>{n}</b>", c] for n, c in PRESETS], [4.0 * inch, 2.5 * inch]),
 ]

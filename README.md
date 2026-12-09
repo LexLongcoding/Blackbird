@@ -76,7 +76,8 @@ global, so they stay put when you change presets.
 ## Presets
 
 Click the preset screen to browse, use `<` and `>` to step through, and **SAVE** to store your own. User presets are
-plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`.
+plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`. Factory presets are also the host's program list, and
+the host's preset box follows the one picked in Blackbird (and is saved with the project), so the two always agree.
 
 There are **86 factory presets** in seven categories. The original 16 are mostly pads. Version 1.2 added **ten to every
 category**, voiced for synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house. None of
