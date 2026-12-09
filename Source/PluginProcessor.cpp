@@ -207,6 +207,8 @@ void BlackbirdProcessor::saveMidiMap()
 void BlackbirdProcessor::timerCallback()
 {
     if (midiMapDirty.exchange (false)) saveMidiMap();
+    if (hostProgramDirty.exchange (false)) updateHostDisplay (ChangeDetails().withProgramChanged (true));
+    if (presetUiDirty.exchange (false) && onPresetChanged) onPresetChanged();
     const auto now = juce::Time::getMillisecondCounter();
     retired.erase (std::remove_if (retired.begin(), retired.end(), [now] (const Retired& r) { return now - r.when > 2000; }),
                    retired.end());
@@ -267,6 +269,7 @@ juce::ValueTree BlackbirdProcessor::buildStateTree()
     state.removeChild (state.getChildWithName ("SAMPLES"), nullptr);
     state.appendChild (smp, nullptr);
     state.setProperty ("presetName", currentPresetName, nullptr);
+    state.setProperty ("program", currentProgram.load(), nullptr);
     return state;
 }
 
@@ -300,6 +303,17 @@ void BlackbirdProcessor::setStateInformation (const void* data, int sizeInBytes)
     if (! tree.hasType (apvts.state.getType())) return;
     auto smp = tree.getChildWithName ("SAMPLES").createCopy();
     currentPresetName = tree.getProperty ("presetName", "Init").toString();
+    currentPresetIndex = findPresetIndex (currentPresetName);
+
+    // The patch saved in the project wins. Bring the host's program into line with it: the saved program,
+    // or for projects saved before this was stored, the factory preset with the saved name.
+    int program = (int) tree.getProperty ("program", -1);
+    if (currentPresetIndex >= 0 && presetList[(size_t) currentPresetIndex].factory)
+        program = presetList[(size_t) currentPresetIndex].factoryIndex;
+    if (program >= 0 && program < (int) factoryPresets().size()) currentProgram.store (program);
+    restoredAtMs.store (juce::jmax (1u, juce::Time::getMillisecondCounter()));
+    hostProgramDirty.store (true);
+    presetUiDirty.store (true);
     auto paramsOnly = tree.createCopy();
     paramsOnly.removeChild (paramsOnly.getChildWithName ("SAMPLES"), nullptr);
     apvts.replaceState (paramsOnly);
@@ -344,7 +358,21 @@ void BlackbirdProcessor::applyValues (const std::map<juce::String, float>& vals,
     }
 }
 
-void BlackbirdProcessor::loadPresetAt (int index)
+int BlackbirdProcessor::findPresetIndex (const juce::String& name) const
+{
+    for (int i = 0; i < (int) presetList.size(); ++i)
+        if (presetList[(size_t) i].name == name) return i;
+    return -1;
+}
+
+void BlackbirdProcessor::presetChanged()
+{
+    // the UI hook repaints, so call it directly only on the message thread (hosts may change programs elsewhere)
+    if (juce::MessageManager::existsAndIsCurrentThread()) { if (onPresetChanged) onPresetChanged(); }
+    else presetUiDirty.store (true);
+}
+
+void BlackbirdProcessor::loadPreset (int index, bool fromHost)
 {
     if (index < 0 || index >= (int) presetList.size()) return;
     const auto& e = presetList[(size_t) index];
@@ -362,7 +390,9 @@ void BlackbirdProcessor::loadPresetAt (int index)
     }
     currentPresetIndex = index;
     currentPresetName = e.name;
-    if (onPresetChanged) onPresetChanged();
+    if (e.factory) currentProgram.store (e.factoryIndex);
+    if (! fromHost) hostProgramDirty.store (true);   // picked in the UI: move the host's preset box too
+    presetChanged();
 }
 
 void BlackbirdProcessor::loadInit()
@@ -370,7 +400,7 @@ void BlackbirdProcessor::loadInit()
     applyValues ({}, true);
     currentPresetIndex = -1;
     currentPresetName = "Init";
-    if (onPresetChanged) onPresetChanged();
+    presetChanged();
 }
 
 bool BlackbirdProcessor::saveUserPreset (const juce::String& name)
@@ -384,7 +414,7 @@ bool BlackbirdProcessor::saveUserPreset (const juce::String& name)
     refreshPresetList();
     for (int i = 0; i < (int) presetList.size(); ++i)
         if (! presetList[(size_t) i].factory && presetList[(size_t) i].file == file) currentPresetIndex = i;
-    if (onPresetChanged) onPresetChanged();
+    presetChanged();
     return true;
 }
 
@@ -393,9 +423,23 @@ int BlackbirdProcessor::getNumPrograms() { return juce::jmax (1, (int) factoryPr
 void BlackbirdProcessor::setCurrentProgram (int index)
 {
     if (index < 0 || index >= (int) factoryPresets().size()) return;
-    currentProgram = index;
+
+    // The host echoing the program it already has (after we told it, on transport stop / loop restart, or
+    // when it restores the project) must not reload anything: that would replace a user preset or unsaved
+    // tweaks.
+    if (index == currentProgram.load()) return;
+
+    // Right after a project is restored, a different program from the host is its stale copy (projects
+    // saved before the two were linked): keep the restored patch and move the host's box to it instead.
+    const auto restored = restoredAtMs.load();
+    if (restored != 0 && juce::Time::getMillisecondCounter() - restored < 2000)
+    {
+        hostProgramDirty.store (true);
+        return;
+    }
+
     for (int i = 0; i < (int) presetList.size(); ++i)
-        if (presetList[(size_t) i].factory && presetList[(size_t) i].factoryIndex == index) { loadPresetAt (i); return; }
+        if (presetList[(size_t) i].factory && presetList[(size_t) i].factoryIndex == index) { loadPreset (i, true); return; }
 }
 
 const juce::String BlackbirdProcessor::getProgramName (int index)
