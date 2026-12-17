@@ -6,7 +6,21 @@ voiced for pads, with a JP-8000-style VA engine. Free and open source (AGPL-3.0-
 - **Linux (x86-64):** `Blackbird-<version>-Linux-x86_64.tar.gz` - VST3 + Standalone
 - **Manual:** `Blackbird-<version>-User-Manual.pdf` (also inside each download)
 
-## New in 1.3.1
+## New in 1.4.0
+- **Dreamscapes: 50 new factory presets, 136 in all.** They're voiced **airy, dreamy, dark and lush**: 14 pads, 12 keys,
+  12 basses and 12 leads.
+- **Pads:** Glass Cathedral, Velvet Dusk, Nebula Drift, Frozen Lake, Deep Abyss, Angel Breath, Moonlit Strings, Lucid Dream,
+  Black Velvet Choir, Aurora Veil, Submerged, Silk Horizon, Starfall Shimmer and Hollow Earth. Most have slow Drift LFOs
+  moving the vector, so held chords keep changing. Nebula Drift and Starfall Shimmer also run a looping vector envelope.
+- **Keys:** dreamy FM Rhodes, bells, felt piano, glass harp, Wurli, celesta, tape-warped keys, a dark organ and a music box.
+- **Basses:** deep subs, a slow Reese, a ladder bass, FM and tape basses, and **Shadow Wobble**, a half-note wobble synced
+  to your tempo (the mod wheel adds depth).
+- **Leads:** airy whistle and flute, a theremin, a vocal lead that moves from "ah" to "oh", and saw, sync and supersaw leads.
+- None of them needs a sample, and all of them are level-matched to the rest of the bank (`Tests/loudness.cpp`).
+- The new presets come after the existing ones, so every earlier preset keeps its program number and existing projects
+  load as before.
+
+## 1.3.1
 - **Your DAW's preset box and Blackbird's preset screen now stay in sync.** Picking a factory preset in Blackbird moves the
   host's preset (program) box to it, and the selection is saved with the project. Before, Cubase could show a different
   preset and load that one when the project was reopened, instead of the patch you'd saved.

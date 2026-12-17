@@ -127,6 +127,60 @@ V lfo2 (float shape, int dest, float rate, float amt) { return { { "l2Shape", sh
 V sync1 (int div) { return { { "l1Sync", 1 }, { "l1Div", (float) div } }; }
 V sync2 (int div) { return { { "l2Sync", 1 }, { "l2Div", (float) div } }; }
 
+// FM ratios used only by the Dreamscapes bank
+constexpr float R_25 = 0.28125f, R_6 = 0.59375f, R_9 = 0.78125f, R_11 = 0.84375f;
+
+// 1.4 "Dreamscapes" bank: a vector envelope through 5 points (x, y pairs)
+V venv (int loop, float t1, float t2, float t3, float t4, std::initializer_list<float> xy)
+{
+    V v { { "venvOn", 1 }, { "venvLoop", (float) loop }, { "venvT1", t1 }, { "venvT2", t2 }, { "venvT3", t3 }, { "venvT4", t4 } };
+    static const char* xs[] = { "venvX0", "venvX1", "venvX2", "venvX3", "venvX4" };
+    static const char* ys[] = { "venvY0", "venvY1", "venvY2", "venvY3", "venvY4" };
+    int i = 0;
+    auto it = xy.begin();
+    for (; i < 5 && it != xy.end(); ++i) { v.push_back ({ xs[i], *it++ }); v.push_back ({ ys[i], *it++ }); }
+    return v;
+}
+
+// --- bases --------------------------------------------------------------------------------------
+// bases for the 1.4 Dreamscapes bank (airy, dreamy, dark and lush pads, keys, basses and leads)
+V dreamPadBase()
+{
+    return cat ({ clean(), V { { "aAtt", 1.6f }, { "aDec", 2.0f }, { "aSus", 0.9f }, { "aRel", 4.5f },
+        { "fAtt", 1.8f }, { "fDec", 3.0f }, { "fSus", 0.5f }, { "fRel", 4.0f }, { "fltEnv", 0.15f }, { "fltKey", 0.4f },
+        { "velSens", 0.3f }, { "choMix", 0.45f }, { "choRate", 0.3f }, { "choDepth", 0.55f },
+        { "dlyMix", 0.16f }, { "dlyTime", 5 }, { "dlyFb", 0.45f }, { "dlyTone", -0.4f },
+        { "revMix", 0.42f }, { "revSize", 0.88f }, { "revMod", 0.6f }, { "revDamp", 0.5f }, { "revPre", 30.0f },
+        { "mwDest", MW_CUTOFF }, { "mwAmt", 0.35f } } });
+}
+V dreamKeysBase()
+{
+    return cat ({ clean(), V { { "velSens", 0.65f },
+        { "aAtt", 0.003f }, { "aDec", 2.8f }, { "aSus", 0.3f }, { "aRel", 1.2f },
+        { "fltEnv", 0.2f }, { "fAtt", 0.0f }, { "fDec", 1.6f }, { "fSus", 0.35f }, { "fRel", 1.0f }, { "fltVel", 0.4f },
+        { "choMix", 0.35f }, { "dlyMix", 0.18f }, { "dlyTime", 3 }, { "dlyFb", 0.38f }, { "dlyTone", -0.3f },
+        { "revMix", 0.32f }, { "revSize", 0.72f }, { "revMod", 0.5f },
+        { "mwDest", MW_LFO1 }, { "mwAmt", 0.25f }, { "l1Dest", LD_PITCH }, { "l1Rate", 5.0f } } });
+}
+V dreamBassBase()
+{
+    return cat ({ clean(), V { { "mono", 1 }, { "legato", 1 }, { "glide", 0.0f }, { "velSens", 0.3f },
+        { "aAtt", 0.003f }, { "aDec", 0.5f }, { "aSus", 1.0f }, { "aRel", 0.18f },
+        { "fltType", FT_LP24 }, { "fltKey", 0.35f }, { "fltVel", 0.2f }, { "fltEnv", 0.3f },
+        { "fAtt", 0.0f }, { "fDec", 0.35f }, { "fSus", 0.3f }, { "fRel", 0.25f },
+        { "choMix", 0.0f }, { "dlyOn", 0 }, { "revMix", 0.06f }, { "revSize", 0.45f },
+        { "mwDest", MW_CUTOFF }, { "mwAmt", 0.35f } } });
+}
+V dreamLeadBase()
+{
+    return cat ({ clean(), V { { "mono", 1 }, { "legato", 1 }, { "glide", 0.06f }, { "velSens", 0.3f },
+        { "aAtt", 0.01f }, { "aDec", 1.0f }, { "aSus", 0.85f }, { "aRel", 0.5f },
+        { "fltEnv", 0.2f }, { "fAtt", 0.0f }, { "fDec", 0.8f }, { "fSus", 0.5f }, { "fRel", 0.5f },
+        { "choMix", 0.3f }, { "dlyMix", 0.25f }, { "dlyTime", 3 }, { "dlyFb", 0.4f }, { "dlyTone", -0.3f },
+        { "revMix", 0.3f }, { "revSize", 0.75f }, { "revMod", 0.5f },
+        { "l1Dest", LD_PITCH }, { "l1Shape", SINE }, { "l1Rate", 5.2f }, { "mwDest", MW_LFO1 }, { "mwAmt", 0.3f } } });
+}
+
 std::vector<FactoryPreset> build()
 {
     std::vector<FactoryPreset> p;
@@ -814,6 +868,357 @@ std::vector<FactoryPreset> build()
         vals.push_back ({ "vecY", b ? 0.5f : 0.0f });
     }
 
+    // 1.4 Dreamscapes bank: 50 airy, dreamy, dark and lush pads, keys, basses and leads. They come after the vector
+    // centring above on purpose: they were voiced and level-matched with the vector exactly where they set it.
+    // ------------------------------------------------------------- Dreamscapes (1.4): Pad
+    // Airy: glass wavetable and an "oo" choir drifting across the vector, octave-up supersaw shimmer.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_GLASS, 0.35f, 0.1f, 0.6f), E ('b', ENG_VOCAL, 0.75f, 0.45f, 0.2f, 0.85f, 0.8f),
+        E ('c', ENG_SUPERSAW, 0.3f, 0.5f, 0.9f, 0.0f, 0.45f), E ('d', ENG_WAVETABLE, WT_PWM, 0.4f, 0.0f, 0.5f, 0.7f),
+        V { el ('c', "coarse", 12), el ('d', "coarse", -12), { "cutoff", 5200.0f }, { "reso", 0.12f },
+            { "aAtt", 2.2f }, { "aRel", 6.0f }, { "revMix", 0.52f }, { "revSize", 0.95f }, { "revPre", 60.0f } },
+        lfo1 (DRIFT, LD_VECX, 0.07f, 0.55f), lfo2 (DRIFT, LD_VECY, 0.05f, 0.5f) });
+      p.push_back ({ "Glass Cathedral", "Pad", v }); }
+    // Dark + lush: detuned saws and a PWM bed under a closed, slowly breathing low-pass.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_SUPERSAW, 0.4f, 0.65f, 0.85f, 0.3f), E ('b', ENG_VACLASSIC, 0.5f, 0.35f, 0.3f, 0.7f, 0.7f),
+        V { { "cutoff", 1300.0f }, { "reso", 0.22f }, { "fltEnv", 0.25f }, { "fltDrive", 0.2f },
+            { "choMix", 0.6f }, { "revDamp", 0.7f } },
+        lfo1 (TRI, LD_P2, 0.25f, 0.5f), lfo2 (SINE, LD_CUTOFF, 0.05f, 0.3f) });
+      p.push_back ({ "Velvet Dusk", "Pad", v }); }
+    // Dreamy: a slow looping vector journey through four different timbres.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_ANALOG, 0.3f, 0.0f, 0.6f), E ('b', ENG_WAVETABLE, WT_VOX, 0.5f, 0.2f, 0.6f),
+        E ('c', ENG_VOCAL, 0.5f, 0.5f, 0.3f, 0.8f), E ('d', ENG_FM, R_2, 0.2f, 0.1f, 0.0f, 0.8f),
+        V { el ('d', "coarse", 12), { "cutoff", 3800.0f }, { "reso", 0.15f }, { "aAtt", 2.0f }, { "aRel", 6.0f } },
+        venv (2, 4.0f, 5.0f, 4.0f, 6.0f, { -0.8f, 0.0f, 0.0f, 0.8f, 0.8f, 0.0f, 0.0f, -0.8f, -0.3f, 0.3f }),
+        lfo2 (DRIFT, LD_CUTOFF, 0.1f, 0.2f) });
+      p.push_back ({ "Nebula Drift", "Pad", v }); }
+    // Airy + cold: inharmonic FM (root-2 ratio) shimmer over glass, long dark tail.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_GLASS, 0.6f, 0.2f, 0.5f), E ('b', ENG_FM, R_SQ2, 0.18f, 0.0f, 0.1f, 0.55f),
+        E ('c', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.5f, 0.5f),
+        V { el ('b', "coarse", 12), el ('c', "coarse", -12), { "fltType", FT_LP12 }, { "cutoff", 6500.0f }, { "reso", 0.1f },
+            { "aAtt", 2.5f }, { "aRel", 7.0f }, { "revMix", 0.55f }, { "revSize", 0.97f }, { "revDamp", 0.3f } },
+        lfo1 (DRIFT, LD_P2, 0.12f, 0.4f) });
+      p.push_back ({ "Frozen Lake", "Pad", v }); }
+    // Dark: a sub-heavy saw drone pad under a low resonant filter that drifts on its own.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_SUPERSAW, 0.35f, 0.6f, 0.7f, 0.6f), E ('b', ENG_VACLASSIC, 0.0f, 0.5f, 0.6f, 0.8f, 0.7f),
+        V { el ('b', "coarse", -12), { "cutoff", 520.0f }, { "reso", 0.35f }, { "fltDrive", 0.3f }, { "fltEnv", 0.1f },
+            { "aAtt", 2.5f }, { "aRel", 6.0f }, { "revDamp", 0.8f }, { "dlyTone", -0.7f } },
+        lfo1 (DRIFT, LD_CUTOFF, 0.15f, 0.35f) });
+      p.push_back ({ "Deep Abyss", "Pad", v }); }
+    // Airy: breathy female-style "ah" and "ee" voices, open filter, lots of air.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_VOCAL, 0.0f, 0.6f, 0.55f, 0.8f), E ('b', ENG_VOCAL, 0.5f, 0.65f, 0.5f, 0.8f, 0.8f),
+        E ('c', ENG_WAVETABLE, WT_GLASS, 0.2f, 0.0f, 0.4f, 0.35f),
+        V { el ('c', "coarse", 12), { "cutoff", 9000.0f }, { "reso", 0.05f }, { "aAtt", 1.8f },
+            { "revMix", 0.5f }, { "revSize", 0.93f } },
+        lfo2 (DRIFT, LD_VECX, 0.09f, 0.6f) });
+      p.push_back ({ "Angel Breath", "Pad", v }); }
+    // Lush: classic string-ensemble with a slow bow and heavy chorus.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_SUPERSAW, 0.3f, 0.7f, 0.8f, 0.0f), E ('b', ENG_VACLASSIC, 0.0f, 0.5f, 0.0f, 0.8f, 0.6f),
+        V { el ('b', "coarse", 12), { "cutoff", 3200.0f }, { "reso", 0.1f }, { "aAtt", 1.1f }, { "aRel", 3.5f },
+            { "choMix", 0.75f }, { "choDepth", 0.7f } },
+        lfo1 (DRIFT, LD_PITCH, 0.3f, 0.05f) });
+      p.push_back ({ "Moonlit Strings", "Pad", v }); }
+    // Dreamy: PWM and bell tables swapped by a slow vector LFO into a wide ping-pong delay.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_PWM, 0.5f, 0.1f, 0.6f), E ('c', ENG_WAVETABLE, WT_BELL, 0.3f, 0.2f, 0.5f, 0.6f),
+        V { el ('c', "coarse", 12), { "cutoff", 4200.0f }, { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyTime", 5 },
+            { "dlyMix", 0.28f }, { "dlyFb", 0.55f }, { "dlyWow", 0.35f } },
+        lfo2 (SINE, LD_VECX, 0.06f, 0.9f) });
+      p.push_back ({ "Lucid Dream", "Pad", v }); }
+    // Dark: low "oo"/"oh" choir with the formants pushed down. Haunted, slow.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_VOCAL, 1.0f, 0.15f, 0.12f, 0.9f), E ('b', ENG_VOCAL, 0.75f, 0.2f, 0.1f, 0.85f, 0.8f),
+        E ('c', ENG_VACLASSIC, 1.0f, 0.5f, 0.5f, 0.0f, 0.4f),
+        V { el ('c', "coarse", -12), { "cutoff", 2200.0f }, { "reso", 0.1f }, { "aAtt", 2.2f }, { "aRel", 6.0f },
+            { "revDamp", 0.75f }, { "revMix", 0.5f } },
+        lfo2 (DRIFT, LD_VECX, 0.06f, 0.5f) });
+      p.push_back ({ "Black Velvet Choir", "Pad", v }); }
+    // Airy: a high-passed supersaw veil with an FM shimmer an octave up.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_SUPERSAW, 0.5f, 0.75f, 1.0f, 0.0f), E ('b', ENG_FM, R_3, 0.2f, 0.05f, 0.0f, 0.45f),
+        V { el ('b', "coarse", 12), { "fltType", FT_HP }, { "cutoff", 380.0f }, { "reso", 0.1f }, { "fltEnv", 0.0f },
+            { "aAtt", 2.0f }, { "revMix", 0.5f }, { "revSize", 0.94f }, { "revDamp", 0.25f } },
+        lfo1 (DRIFT, LD_PITCH, 0.2f, 0.04f) });
+      p.push_back ({ "Aurora Veil", "Pad", v }); }
+    // Dark + dreamy: resonant wavetable heard from underwater - a slow sine sweeps the cutoff.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_RESO, 0.4f, 0.2f, 0.6f), E ('b', ENG_SUPERSAW, 0.3f, 0.5f, 0.7f, 0.3f, 0.6f),
+        V { { "cutoff", 700.0f }, { "reso", 0.45f }, { "fltEnv", 0.0f }, { "revMod", 0.9f }, { "revDamp", 0.7f },
+            { "dlyTone", -0.7f }, { "dlyWow", 0.5f } },
+        lfo1 (SINE, LD_CUTOFF, 0.08f, 0.45f), lfo2 (DRIFT, LD_P2, 0.1f, 0.4f) });
+      p.push_back ({ "Submerged", "Pad", v }); }
+    // Lush + warm: soft analog wavetable with a triangle body, gentle and wide.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_WAVETABLE, WT_ANALOG, 0.2f, 0.0f, 0.7f), E ('b', ENG_VACLASSIC, 0.85f, 0.5f, 0.3f, 0.6f, 0.7f),
+        V { { "cutoff", 2600.0f }, { "reso", 0.1f }, { "choMix", 0.65f }, { "aAtt", 1.3f } },
+        lfo2 (DRIFT, LD_P2, 0.08f, 0.35f) });
+      p.push_back ({ "Silk Horizon", "Pad", v }); }
+    // Dreamy: the vector envelope fades a warm pad into a bed of high FM bells and back.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_SUPERSAW, 0.35f, 0.6f, 0.8f, 0.0f), E ('b', ENG_FM, R_35, 0.3f, 0.0f, 0.3f),
+        E ('c', ENG_FM, R_7, 0.2f, 0.0f, 0.2f, 0.8f), E ('d', ENG_WAVETABLE, WT_GLASS, 0.5f, 0.0f, 0.5f),
+        V { el ('b', "coarse", 12), el ('c', "coarse", 24), { "cutoff", 6000.0f }, { "aAtt", 1.5f }, { "aRel", 6.0f },
+            { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyMix", 0.25f }, { "dlyFb", 0.55f } },
+        venv (1, 5.0f, 4.0f, 5.0f, 4.0f, { -0.9f, 0.0f, 0.0f, 0.7f, 0.6f, 0.0f, 0.0f, -0.5f, -0.9f, 0.0f }) });
+      p.push_back ({ "Starfall Shimmer", "Pad", v }); }
+    // Dark: hollow band-passed drone - sub-octave FM and a triangle, very slow.
+    { V v = cat ({ dreamPadBase(),
+        E ('a', ENG_VACLASSIC, 1.0f, 0.5f, 0.4f, 0.6f), E ('b', ENG_FM, R_05, 0.35f, 0.2f, 0.2f, 0.7f),
+        E ('c', ENG_WAVETABLE, WT_VOX, 0.7f, 0.3f, 0.5f, 0.5f),
+        V { { "fltType", FT_BP }, { "cutoff", 750.0f }, { "reso", 0.35f }, { "fltEnv", 0.1f }, { "aAtt", 3.0f },
+            { "aRel", 7.0f }, { "revDamp", 0.8f }, { "revMix", 0.5f } },
+        lfo1 (DRIFT, LD_CUTOFF, 0.12f, 0.35f), lfo2 (DRIFT, LD_VECX, 0.05f, 0.6f) });
+      p.push_back ({ "Hollow Earth", "Pad", v }); }
+    // ------------------------------------------------------------- Dreamscapes (1.4): Keys
+    // Dreamy: FM electric piano with soft tine, chorus and a wobbly tape echo.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_1, 0.32f, 0.0f, 0.45f), E ('b', ENG_FM, R_13, 0.1f, 0.0f, 0.6f, 0.18f),
+        V { el ('b', "dec", 0.35f), el ('b', "sus", 0.0f), { "cutoff", 5000.0f }, { "fltEnv", 0.1f },
+            { "choMix", 0.55f }, { "dlyMix", 0.25f }, { "dlyWow", 0.45f }, { "dlyTone", -0.5f } },
+        lfo2 (DRIFT, LD_PITCH, 0.5f, 0.04f) });
+      p.push_back ({ "Dream Rhodes", "Keys", v }); }
+    // Airy: soft FM bells that ring into a big, bright room.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_35, 0.28f, 0.0f, 0.6f), E ('b', ENG_WAVETABLE, WT_BELL, 0.3f, 0.0f, 0.3f, 0.55f),
+        V { el ('a', "dec", 2.0f), el ('a', "sus", 0.0f), { "aDec", 4.0f }, { "aSus", 0.15f }, { "aRel", 2.5f },
+            { "cutoff", 9000.0f }, { "fltEnv", 0.0f }, { "dlyMix", 0.24f }, { "dlyTime", 4 }, { "revMix", 0.45f }, { "revSize", 0.88f } } });
+      p.push_back ({ "Lullaby Bells", "Keys", v }); }
+    // Dark: muted felt piano - soft attack, short decay, closed filter.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_VACLASSIC, 1.0f, 0.5f, 0.2f, 0.0f), E ('b', ENG_FM, R_1, 0.25f, 0.0f, 0.3f, 0.7f),
+        E ('c', ENG_FM, R_4, 0.1f, 0.0f, 0.0f, 0.2f),
+        V { el ('c', "dec", 0.25f), el ('c', "sus", 0.0f), { "aAtt", 0.006f }, { "aDec", 1.8f }, { "aSus", 0.1f }, { "aRel", 0.9f },
+            { "cutoff", 1500.0f }, { "fltEnv", 0.25f }, { "fDec", 0.5f }, { "fSus", 0.1f }, { "choMix", 0.2f },
+            { "revDamp", 0.75f }, { "dlyMix", 0.12f } } });
+      p.push_back ({ "Dark Felt Piano", "Keys", v }); }
+    // Airy: glass harp - glass wavetable and a 4:1 FM chime.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_WAVETABLE, WT_GLASS, 0.55f, 0.1f, 0.3f), E ('b', ENG_FM, R_4, 0.22f, 0.0f, 0.5f, 0.45f),
+        V { el ('b', "dec", 0.9f), el ('b', "sus", 0.0f), { "aDec", 3.5f }, { "aSus", 0.2f }, { "aRel", 2.2f },
+            { "cutoff", 8000.0f }, { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyMix", 0.22f }, { "revMix", 0.42f } } });
+      p.push_back ({ "Glass Harp", "Keys", v }); }
+    // Dark + lush: Wurli-style reedy keys, filtered and slowly drifting.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_VACLASSIC, 0.5f, 0.35f, 0.0f, 0.0f), E ('b', ENG_FM, R_1, 0.45f, 0.15f, 0.6f, 0.6f),
+        V { { "cutoff", 2200.0f }, { "reso", 0.15f }, { "fltEnv", 0.3f }, { "fDec", 0.7f }, { "fSus", 0.25f },
+            { "choMix", 0.45f }, { "dlyTone", -0.5f } },
+        lfo2 (SINE, LD_AMP, 4.5f, 0.15f) });
+      p.push_back ({ "Midnight Wurli", "Keys", v }); }
+    // Airy: celesta an octave up - pure, sparkly, short.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_7, 0.18f, 0.0f, 0.5f), E ('b', ENG_FM, R_3, 0.15f, 0.0f, 0.3f, 0.7f),
+        V { el ('a', "coarse", 12), el ('b', "coarse", 12), el ('a', "dec", 0.6f), el ('a', "sus", 0.0f),
+            { "aDec", 2.2f }, { "aSus", 0.0f }, { "aRel", 1.6f }, { "cutoff", 11000.0f }, { "fltEnv", 0.0f },
+            { "dlyMix", 0.22f }, { "revMix", 0.4f } } });
+      p.push_back ({ "Celestial Celesta", "Keys", v }); }
+    // Dreamy: hazy keys through worn tape - pitch drift and a very wobbly delay.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_VACLASSIC, 0.85f, 0.5f, 0.2f, 0.4f), E ('b', ENG_SUPERSAW, 0.2f, 0.4f, 0.6f, 0.0f, 0.4f),
+        V { { "cutoff", 2800.0f }, { "aSus", 0.4f }, { "dlyMix", 0.32f }, { "dlyFb", 0.5f }, { "dlyWow", 0.85f },
+            { "dlyTone", -0.6f }, { "choMix", 0.5f } },
+        lfo2 (DRIFT, LD_PITCH, 0.7f, 0.12f) });
+      p.push_back ({ "Hazy Tape Keys", "Keys", v }); }
+    // Dark: drawbar organ in a cold stone room with a slow rotary-ish shimmer.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_WAVETABLE, WT_DRAWBAR, 0.35f, 0.0f, 0.3f), E ('b', ENG_WAVETABLE, WT_DRAWBAR, 0.7f, 0.0f, 0.3f, 0.5f),
+        V { el ('b', "coarse", -12), { "aAtt", 0.01f }, { "aDec", 1.0f }, { "aSus", 1.0f }, { "aRel", 0.6f },
+            { "cutoff", 2400.0f }, { "fltEnv", 0.0f }, { "choMix", 0.6f }, { "choRate", 1.2f }, { "revDamp", 0.7f }, { "revMix", 0.4f } },
+        lfo2 (SINE, LD_PAN, 1.1f, 0.35f) });
+      p.push_back ({ "Shadow Organ", "Keys", v }); }
+    // Dark + dreamy: resonant FM keys sinking under a slowly sweeping low-pass.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_2, 0.4f, 0.1f, 0.5f), E ('b', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.0f, 0.5f),
+        V { { "cutoff", 900.0f }, { "reso", 0.45f }, { "fltEnv", 0.35f }, { "aSus", 0.35f }, { "revMod", 0.9f },
+            { "dlyTone", -0.7f }, { "dlyMix", 0.25f } },
+        lfo2 (SINE, LD_CUTOFF, 0.15f, 0.3f) });
+      p.push_back ({ "Underwater Keys", "Keys", v }); }
+    // Airy: soft mallets with a breath of vocal noise on the attack.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_4, 0.3f, 0.0f, 0.4f), E ('b', ENG_VOCAL, 0.5f, 0.6f, 0.7f, 0.5f, 0.35f),
+        E ('c', ENG_FM, R_1, 0.0f, 0.0f, 0.0f, 0.6f),
+        V { el ('a', "dec", 0.5f), el ('a', "sus", 0.0f), el ('b', "dec", 0.3f), el ('b', "sus", 0.0f),
+            { "aDec", 2.0f }, { "aSus", 0.0f }, { "aRel", 1.5f }, { "cutoff", 7000.0f }, { "dlyTime", 4 }, { "revMix", 0.42f } } });
+      p.push_back ({ "Ether Mallets", "Keys", v }); }
+    // Lush: warm poly keys - a held chord blooms with supersaw and filter movement.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_SUPERSAW, 0.3f, 0.6f, 0.7f, 0.0f), E ('b', ENG_VACLASSIC, 0.5f, 0.4f, 0.3f, 0.6f, 0.6f),
+        V { { "aDec", 2.0f }, { "aSus", 0.55f }, { "aRel", 1.4f }, { "cutoff", 1700.0f }, { "reso", 0.2f },
+            { "fltEnv", 0.4f }, { "fDec", 1.2f }, { "choMix", 0.6f } },
+        lfo1 (TRI, LD_P2, 0.4f, 0.0f), lfo2 (TRI, LD_P2, 0.35f, 0.4f) });
+      p.push_back ({ "Velvet Poly Keys", "Keys", v }); }
+    // Airy + dark: music box an octave up with a long, haunted tail.
+    { V v = cat ({ dreamKeysBase(),
+        E ('a', ENG_FM, R_5, 0.22f, 0.0f, 0.5f), E ('b', ENG_FM, R_1, 0.05f, 0.0f, 0.0f, 0.7f),
+        V { el ('a', "coarse", 12), el ('b', "coarse", 12), el ('a', "dec", 0.4f), el ('a', "sus", 0.0f),
+            { "aDec", 1.5f }, { "aSus", 0.0f }, { "aRel", 1.8f }, { "cutoff", 7000.0f }, { "fltEnv", 0.0f },
+            { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyTime", 4 }, { "dlyMix", 0.3f }, { "dlyFb", 0.5f }, { "dlyWow", 0.4f },
+            { "revMix", 0.5f }, { "revSize", 0.92f } },
+        lfo2 (DRIFT, LD_PITCH, 0.4f, 0.05f) });
+      p.push_back ({ "Frosted Music Box", "Keys", v }); }
+    // ------------------------------------------------------------- Dreamscapes (1.4): Bass
+    // Dark: deep, round sine sub with a hint of triangle for small speakers.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_FM, R_1, 0.0f, 0.0f, 0.0f), E ('b', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.0f, 0.35f),
+        V { el ('b', "coarse", 12), { "cutoff", 700.0f }, { "reso", 0.05f }, { "fltEnv", 0.1f }, { "fltDrive", 0.25f },
+            { "aRel", 0.25f }, { "glide", 0.04f } } });
+      p.push_back ({ "Deep Velvet Sub", "Bass", v }); }
+    // Dark: slow-moving Reese - two detuned saws drifting against each other.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.5f, 0.0f), E ('b', ENG_VACLASSIC, 0.0f, 0.5f, 0.0f, 0.0f),
+        V { el ('a', "fine", -14.0f), el ('b', "fine", 14.0f), el ('a', "pan", -0.3f), el ('b', "pan", 0.3f),
+            { "cutoff", 650.0f }, { "reso", 0.2f }, { "fltDrive", 0.45f }, { "fltEnv", 0.15f }, { "glide", 0.05f } },
+        lfo2 (DRIFT, LD_CUTOFF, 0.25f, 0.25f) });
+      p.push_back ({ "Dark Matter Reese", "Bass", v }); }
+    // Dreamy: classic warm ladder bass with soft glide.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.5f, 0.3f),
+        V { { "cutoff", 420.0f }, { "reso", 0.35f }, { "fltEnv", 0.45f }, { "fDec", 0.45f }, { "fSus", 0.25f },
+            { "fltDrive", 0.3f }, { "glide", 0.09f }, { "revMix", 0.1f } } });
+      p.push_back ({ "Dreamy Ladder Bass", "Bass", v }); }
+    // Dark: short pluck bass with a dark tail, for slow nocturnal grooves.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.3f, 0.5f, 0.4f, 0.0f), E ('b', ENG_FM, R_1, 0.2f, 0.0f, 0.3f, 0.5f),
+        V { { "cutoff", 300.0f }, { "reso", 0.3f }, { "fltEnv", 0.55f }, { "fDec", 0.22f }, { "fSus", 0.0f },
+            { "aDec", 0.6f }, { "aSus", 0.55f }, { "aRel", 0.25f }, { "legato", 0 }, { "fltDrive", 0.3f }, { "revMix", 0.1f } } });
+      p.push_back ({ "Midnight Pluck Bass", "Bass", v }); }
+    // Lush: wide supersaw bass with a solid sub underneath.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_SUPERSAW, 0.25f, 0.55f, 0.6f, 0.7f), E ('b', ENG_FM, R_1, 0.0f, 0.0f, 0.0f, 0.5f),
+        V { el ('b', "coarse", -12), { "cutoff", 900.0f }, { "reso", 0.15f }, { "fltEnv", 0.3f }, { "fltDrive", 0.3f },
+            { "choMix", 0.25f }, { "glide", 0.05f } } });
+      p.push_back ({ "Lush Analog Bass", "Bass", v }); }
+    // Dark: long, swelling drone bass with a slow filter bloom. Hold notes.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.8f, 0.6f), E ('b', ENG_WAVETABLE, WT_RESO, 0.3f, 0.2f, 0.3f, 0.5f),
+        V { { "aAtt", 0.08f }, { "aRel", 1.5f }, { "cutoff", 350.0f }, { "reso", 0.3f }, { "fltEnv", 0.35f },
+            { "fAtt", 0.8f }, { "fDec", 2.0f }, { "fSus", 0.4f }, { "fltDrive", 0.4f }, { "revMix", 0.15f }, { "revSize", 0.8f },
+            { "glide", 0.15f } },
+        lfo2 (DRIFT, LD_CUTOFF, 0.2f, 0.2f) });
+      p.push_back ({ "Abyss Drone Bass", "Bass", v }); }
+    // Dark: smoky FM bass - a touch of bite, soft body.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_FM, R_1, 0.35f, 0.15f, 0.3f), E ('b', ENG_FM, R_05, 0.0f, 0.0f, 0.0f, 0.5f),
+        V { { "cutoff", 1500.0f }, { "reso", 0.05f }, { "fltEnv", 0.2f }, { "fDec", 0.3f }, { "aDec", 0.8f }, { "aSus", 0.6f } } });
+      p.push_back ({ "Smoky FM Bass", "Bass", v }); }
+    // Lush: warm tape-saturated bass, triangle and saw mixed and driven.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.65f, 0.5f, 0.5f, 0.2f), E ('b', ENG_VACLASSIC, 0.0f, 0.5f, 0.0f, 0.0f, 0.35f),
+        V { { "cutoff", 800.0f }, { "reso", 0.12f }, { "fltDrive", 0.6f }, { "fltEnv", 0.25f }, { "glide", 0.03f } },
+        lfo1 (DRIFT, LD_PITCH, 0.5f, 0.03f) });
+      p.push_back ({ "Warm Tape Bass", "Bass", v }); }
+    // Dark: slow half-note wobble, deep and moody rather than aggressive. Mod wheel adds depth.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.6f, 0.5f), E ('b', ENG_VOCAL, 0.9f, 0.2f, 0.0f, 0.4f, 0.4f),
+        V { { "cutoff", 280.0f }, { "reso", 0.4f }, { "fltEnv", 0.0f }, { "fltDrive", 0.5f }, { "fltKey", 0.2f },
+            { "mwDest", MW_LFO1 }, { "mwAmt", 0.4f } },
+        lfo1 (SINE, LD_CUTOFF, 1.0f, 0.45f), sync1 (LDV_2) });
+      p.push_back ({ "Shadow Wobble", "Bass", v }); }
+    // Dreamy: soft sync wavetable bass, position moved by the filter-like LFO.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_WAVETABLE, WT_SYNC, 0.2f, 0.0f, 0.2f), E ('b', ENG_FM, R_1, 0.0f, 0.0f, 0.0f, 0.5f),
+        V { el ('b', "coarse", -12), { "cutoff", 1100.0f }, { "reso", 0.15f }, { "fltEnv", 0.3f }, { "glide", 0.06f } },
+        lfo2 (TRI, LD_P2, 0.3f, 0.25f) });
+      p.push_back ({ "Velvet Sync Bass", "Bass", v }); }
+    // Dark: narrow pulse bass with a slow-moving pulse width.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VACLASSIC, 0.5f, 0.25f, 0.6f, 0.0f),
+        V { { "cutoff", 600.0f }, { "reso", 0.25f }, { "fltEnv", 0.35f }, { "fDec", 0.3f }, { "fltDrive", 0.35f } },
+        lfo1 (TRI, LD_P2, 0.4f, 0.4f) });
+      p.push_back ({ "Nocturne Pulse Bass", "Bass", v }); }
+    // Dark + airy: a ghostly "oo" voice over a sub, for slow, haunted tracks.
+    { V v = cat ({ dreamBassBase(),
+        E ('a', ENG_VOCAL, 1.0f, 0.25f, 0.2f, 0.5f), E ('b', ENG_FM, R_1, 0.0f, 0.0f, 0.0f, 0.7f),
+        V { el ('b', "coarse", -12), { "cutoff", 1400.0f }, { "reso", 0.1f }, { "fltEnv", 0.1f }, { "glide", 0.12f },
+            { "aAtt", 0.02f }, { "aRel", 0.4f }, { "revMix", 0.15f }, { "revSize", 0.7f } } });
+      p.push_back ({ "Ghost Vox Bass", "Bass", v }); }
+    // ------------------------------------------------------------- Dreamscapes (1.4): Lead
+    // Airy: breathy whistle - triangle plus a vocal breath, delayed vibrato via the mod wheel.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.0f), E ('b', ENG_VOCAL, 0.6f, 0.7f, 0.85f, 0.2f, 0.35f),
+        V { el ('a', "coarse", 12), { "fltType", FT_LP12 }, { "cutoff", 7000.0f }, { "fltEnv", 0.0f }, { "aAtt", 0.04f },
+            { "glide", 0.08f }, { "dlyTime", 4 }, { "revMix", 0.4f }, { "revSize", 0.85f } },
+        lfo1 (SINE, LD_PITCH, 5.0f, 0.1f) });
+      p.push_back ({ "Airy Whistle", "Lead", v }); }
+    // Dreamy: sync wavetable lead, its position drifting.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_WAVETABLE, WT_SYNC, 0.3f, 0.0f, 0.4f), E ('b', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.0f, 0.4f),
+        V { el ('b', "coarse", -12), { "cutoff", 4500.0f }, { "reso", 0.1f }, { "choMix", 0.45f }, { "dlyMode", DM_ANALOG_PINGPONG },
+            { "dlyMix", 0.3f }, { "dlyFb", 0.5f } },
+        lfo2 (DRIFT, LD_P2, 0.3f, 0.45f) });
+      p.push_back ({ "Dream Sync Lead", "Lead", v }); }
+    // Dark: dual saw lead behind a closed, driven filter.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.3f, 0.7f),
+        V { { "cutoff", 1500.0f }, { "reso", 0.3f }, { "fltEnv", 0.35f }, { "fltDrive", 0.5f }, { "choMix", 0.15f },
+            { "dlyTone", -0.6f }, { "revDamp", 0.7f } } });
+      p.push_back ({ "Dark Saw Lead", "Lead", v }); }
+    // Lush: big poly supersaw lead with a long tail.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_SUPERSAW, 0.5f, 0.75f, 0.9f, 0.1f), E ('b', ENG_SUPERSAW, 0.35f, 0.6f, 0.8f, 0.0f, 0.4f),
+        V { el ('b', "coarse", 12), { "mono", 0 }, { "glide", 0.0f }, { "cutoff", 5500.0f }, { "reso", 0.1f }, { "aRel", 0.8f },
+            { "choMix", 0.45f }, { "dlyMix", 0.3f }, { "revMix", 0.4f }, { "revSize", 0.85f } } });
+      p.push_back ({ "Lush Supersaw Lead", "Lead", v }); }
+    // Airy + dreamy: a vocal lead that slides from "ah" to "oh" as you hold it.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VOCAL, 0.0f, 0.55f, 0.3f, 0.5f), E ('c', ENG_VOCAL, 0.75f, 0.45f, 0.3f, 0.5f),
+        V { { "cutoff", 6000.0f }, { "fltEnv", 0.0f }, { "glide", 0.12f }, { "aAtt", 0.05f }, { "dlyTime", 4 },
+            { "revMix", 0.42f }, { "revSize", 0.9f } },
+        venv (0, 1.5f, 1.5f, 1.0f, 1.0f, { -1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f }),
+        lfo1 (SINE, LD_PITCH, 5.0f, 0.08f) });
+      p.push_back ({ "Ethereal Vox Lead", "Lead", v }); }
+    // Dark + dreamy: hollow square lead with glide and a long dark echo.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VACLASSIC, 0.5f, 0.5f, 0.3f, 0.0f),
+        V { { "cutoff", 2200.0f }, { "reso", 0.15f }, { "fltEnv", 0.2f }, { "glide", 0.1f }, { "dlyTime", 5 },
+            { "dlyMix", 0.32f }, { "dlyFb", 0.55f }, { "dlyTone", -0.6f }, { "dlyWow", 0.4f } } });
+      p.push_back ({ "Nightfall Square", "Lead", v }); }
+    // Airy: glass flute - glass wavetable, breath noise, gentle attack.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_WAVETABLE, WT_GLASS, 0.2f, 0.0f, 0.0f), E ('b', ENG_VOCAL, 0.6f, 0.75f, 0.9f, 0.0f, 0.3f),
+        E ('c', ENG_FM, R_1, 0.0f, 0.0f, 0.0f, 0.5f),
+        V { { "fltType", FT_LP12 }, { "cutoff", 5000.0f }, { "fltEnv", 0.1f }, { "aAtt", 0.06f }, { "glide", 0.05f },
+            { "revMix", 0.38f } },
+        lfo1 (SINE, LD_PITCH, 4.8f, 0.07f) });
+      p.push_back ({ "Glass Flute", "Lead", v }); }
+    // Dreamy: theremin-like - pure tone, long glide, wide vibrato on the mod wheel.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_FM, R_1, 0.05f, 0.0f, 0.0f), E ('b', ENG_VACLASSIC, 1.0f, 0.5f, 0.0f, 0.0f, 0.3f),
+        V { { "cutoff", 4000.0f }, { "fltEnv", 0.0f }, { "glide", 0.35f }, { "legato", 0 }, { "aAtt", 0.08f },
+            { "aRel", 0.7f }, { "mwAmt", 0.6f }, { "dlyTime", 4 }, { "dlyMix", 0.28f }, { "revMix", 0.42f } },
+        lfo1 (SINE, LD_PITCH, 6.0f, 0.15f) });
+      p.push_back ({ "Phantom Theremin", "Lead", v }); }
+    // Lush: soft FM lead with chorus and ping-pong.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_FM, R_2, 0.3f, 0.1f, 0.2f), E ('b', ENG_FM, R_1, 0.15f, 0.0f, 0.0f, 0.6f),
+        V { el ('b', "fine", 7.0f), { "cutoff", 4500.0f }, { "fltEnv", 0.15f }, { "choMix", 0.5f },
+            { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyMix", 0.3f } } });
+      p.push_back ({ "Lucid FM Lead", "Lead", v }); }
+    // Dark + lush: warm mono saw with sub, LP12, smooth glide.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VACLASSIC, 0.0f, 0.5f, 0.6f, 0.5f),
+        V { { "fltType", FT_LP12 }, { "cutoff", 1800.0f }, { "reso", 0.2f }, { "fltEnv", 0.3f }, { "glide", 0.09f },
+            { "fltDrive", 0.3f }, { "choMix", 0.35f } } });
+      p.push_back ({ "Velvet Mono Lead", "Lead", v }); }
+    // Airy + lush: supersaw lead with a bell attack an octave up.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_SUPERSAW, 0.4f, 0.65f, 0.8f, 0.0f), E ('b', ENG_FM, R_3, 0.3f, 0.0f, 0.4f, 0.5f),
+        V { el ('b', "coarse", 12), el ('b', "dec", 0.5f), el ('b', "sus", 0.15f), { "cutoff", 6500.0f },
+            { "dlyMode", DM_ANALOG_PINGPONG }, { "dlyMix", 0.3f }, { "revMix", 0.4f }, { "revSize", 0.85f } } });
+      p.push_back ({ "Starlight Lead", "Lead", v }); }
+    // Dark: brooding hoover-style lead, an octave-down supersaw and long glide.
+    { V v = cat ({ dreamLeadBase(),
+        E ('a', ENG_VACLASSIC, 0.5f, 0.6f, 0.4f, 1.0f), E ('b', ENG_SUPERSAW, 0.6f, 0.6f, 0.9f, 0.0f, 0.6f),
+        V { el ('b', "coarse", -12), { "glide", 0.2f }, { "legato", 0 }, { "cutoff", 1800.0f }, { "reso", 0.15f },
+            { "choMix", 0.7f }, { "choDepth", 0.8f }, { "dlyTone", -0.6f }, { "revDamp", 0.75f } },
+        lfo2 (SINE, LD_P2, 0.5f, 0.4f) });
+      p.push_back ({ "Shadow Hoover Lead", "Lead", v }); }
+
     // loudness balancing across the bank (measured offline)
     const std::pair<const char*, float> master[] = {
         { "Choir of Glass", -2.5f }, { "SY Bell Pad", -2.5f }, { "Dark Matter", -9.0f }, { "VS Digital Pad", -7.0f },
@@ -893,7 +1298,57 @@ std::vector<FactoryPreset> build()
           { "Tearout Screech FX", -6.0f },
           { "Jungle Atmosphere", -7.0f },
           { "Haunted Music Box", 4.0f },
-          { "Occult Drone", -3.5f } };
+          { "Occult Drone", -3.5f },
+          { "Glass Cathedral", -5.0f },
+          { "Velvet Dusk", -5.5f },
+          { "Nebula Drift", -10.0f },
+          { "Frozen Lake", -2.0f },
+          { "Deep Abyss", -3.0f },
+          { "Angel Breath", -2.5f },
+          { "Moonlit Strings", -4.0f },
+          { "Lucid Dream", -3.0f },
+          { "Black Velvet Choir", -6.5f },
+          { "Aurora Veil", -2.0f },
+          { "Submerged", -2.5f },
+          { "Silk Horizon", -8.5f },
+          { "Starfall Shimmer", -7.0f },
+          { "Hollow Earth", 5.5f },
+          { "Dream Rhodes", 4.0f },
+          { "Lullaby Bells", 1.5f },
+          { "Dark Felt Piano", 2.0f },
+          { "Glass Harp", 5.0f },
+          { "Midnight Wurli", -0.5f },
+          { "Celestial Celesta", 4.5f },
+          { "Hazy Tape Keys", 4.5f },
+          { "Shadow Organ", -1.0f },
+          { "Underwater Keys", 2.0f },
+          { "Ether Mallets", 4.0f },
+          { "Velvet Poly Keys", -0.5f },
+          { "Frosted Music Box", 4.5f },
+          { "Deep Velvet Sub", 3.5f },
+          { "Dark Matter Reese", 1.0f },
+          { "Dreamy Ladder Bass", 4.0f },
+          { "Midnight Pluck Bass", 4.5f },
+          { "Lush Analog Bass", 2.0f },
+          { "Abyss Drone Bass", 1.0f },
+          { "Smoky FM Bass", 5.5f },
+          { "Warm Tape Bass", 2.5f },
+          { "Shadow Wobble", 4.0f },
+          { "Velvet Sync Bass", 3.5f },
+          { "Nocturne Pulse Bass", 0.0f },
+          { "Ghost Vox Bass", 5.5f },
+          { "Airy Whistle", 2.0f },
+          { "Dream Sync Lead", 0.0f },
+          { "Dark Saw Lead", 1.5f },
+          { "Lush Supersaw Lead", 0.0f },
+          { "Ethereal Vox Lead", -1.0f },
+          { "Nightfall Square", 0.5f },
+          { "Glass Flute", 1.0f },
+          { "Phantom Theremin", 4.5f },
+          { "Lucid FM Lead", 1.5f },
+          { "Velvet Mono Lead", -1.5f },
+          { "Starlight Lead", 1.5f },
+          { "Shadow Hoover Lead", 0.5f } };
     for (auto& fp : p)
         for (auto& m : genreMaster)
             if (fp.name == m.first) fp.values.push_back ({ "master", m.second });
