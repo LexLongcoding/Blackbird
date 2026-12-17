@@ -520,7 +520,7 @@ story += [P("12. Presets", "h1"),
       "presets appear under <b>User</b>. The \u2039 \u203a buttons step through the whole list. <b>Init</b> resets every control."),
     P(f"There are {len(PRESETS)} factory presets. Version 1.2 added ten to every category (Pad, Vector, Texture, Keys, "
       "Lead, Bass and Arp), voiced for synthwave, retrowave, house, trance, techno, dubstep, drum &amp; bass and witch house, "
-      "including three Reese basses (Classic, Neuro and Liquid). All of them are level-matched, and none of them needs a "
+      "including three Reese basses (Classic, Neuro and Liquid). Version 1.4 added the <b>Dreamscapes</b> bank: 50 airy, dreamy, dark and lush pads, keys, basses and leads. All of them are level-matched, and none of them needs a "
       "sample; only <b>Sample Morph (load D)</b> waits for you to load one. The wobble, growl, gate, pump and screech presets "
       "use tempo-synced LFOs, so they follow your song's tempo. On the wobble and growl presets the mod wheel adds depth."),
     P("To save, click <b>SAVE</b> and give the preset a name. User presets are plain XML files "

@@ -79,9 +79,10 @@ Click the preset screen to browse, use `<` and `>` to step through, and **SAVE**
 plain XML (`.bbpreset`) in `Documents/Blackbird/Presets`. Factory presets are also the host's program list, and
 the host's preset box follows the one picked in Blackbird (and is saved with the project), so the two always agree.
 
-There are **86 factory presets** in seven categories. The original 16 are mostly pads. Version 1.2 added **ten to every
-category**, voiced for synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house. None of
-them needs a sample (only *Sample Morph (load D)* waits for you to load one), and all of them are level-matched.
+There are **136 factory presets** in seven categories. The original 16 are mostly pads. Version 1.2 added **ten to every
+category**, voiced for synthwave, retrowave, house, trance, techno, dubstep, drum & bass and witch house. Version 1.4
+added the **Dreamscapes** bank: **50 airy, dreamy, dark and lush** pads, keys, basses and leads. None of them needs a
+sample (only *Sample Morph (load D)* waits for you to load one), and all of them are level-matched.
 
 | Category | New in 1.2 |
 |---|---|
@@ -92,6 +93,13 @@ them needs a sample (only *Sample Morph (load D)* waits for you to load one), an
 | Arp | Chrome Arp, Grid Runner Arp, Hands Up Arp, Trance Pluck Arp, Warehouse Arp, Minimal Blip Arp, Deep House Pluck Arp, Liquid Roller Arp, Laser Zap Arp, Witching Hour Arp |
 | Vector | Outrun Wave Sequence, Neon Vector Pad, Cyber Vector Brass, House Vox Morph, Trance Vector Sweep, Techno Vector Sequence, Formant Wobble Vector, Neuro Vector Morph, Coven Choir, Hex Vector Drift |
 | Texture | Dystopia Drone, Berlin Drone, Rumble Sub, Neon Rain FX, Filter Sweep Riser, Breakdown Shimmer, Tearout Screech FX, Jungle Atmosphere, Haunted Music Box, Occult Drone |
+
+| Category | New in 1.4 (Dreamscapes) |
+|---|---|
+| Pad | Glass Cathedral, Velvet Dusk, Nebula Drift, Frozen Lake, Deep Abyss, Angel Breath, Moonlit Strings, Lucid Dream, Black Velvet Choir, Aurora Veil, Submerged, Silk Horizon, Starfall Shimmer, Hollow Earth |
+| Keys | Dream Rhodes, Lullaby Bells, Dark Felt Piano, Glass Harp, Midnight Wurli, Celestial Celesta, Hazy Tape Keys, Shadow Organ, Underwater Keys, Ether Mallets, Velvet Poly Keys, Frosted Music Box |
+| Bass | Deep Velvet Sub, Dark Matter Reese, Dreamy Ladder Bass, Midnight Pluck Bass, Lush Analog Bass, Abyss Drone Bass, Smoky FM Bass, Warm Tape Bass, Shadow Wobble, Velvet Sync Bass, Nocturne Pulse Bass, Ghost Vox Bass |
+| Lead | Airy Whistle, Dream Sync Lead, Dark Saw Lead, Lush Supersaw Lead, Ethereal Vox Lead, Nightfall Square, Glass Flute, Phantom Theremin, Lucid FM Lead, Velvet Mono Lead, Starlight Lead, Shadow Hoover Lead |
 
 The wobble, growl, gate, pump and screech presets use tempo-synced LFOs, so they follow your song's tempo. On the wobble
 and growl presets the mod wheel adds depth.
